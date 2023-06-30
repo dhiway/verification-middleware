@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+    dhiagent:
+        image: dhiway/issuer-agent:latest
+        container_name: dhiagent
+        environment:
+            - PORT=${AGENT_PORT}
+            - TYPEORM_HOST=${STUDIO_TYPEORM_HOST}
+            - TYPEORM_PORT=${TYPEORM_PORT}
+            - TYPEORM_USERNAME=${STUDIO_TYPEORM_USERNAME}
+            - TYPEORM_PASSWORD=${STUDIO_TYPEORM_PASSWORD}
+            - TYPEORM_DATABASE=${STUDIO_TYPEORM_DATABASE}
+            - TYPEORM_AUTO_SCHEMA_SYNC=${STUDIO_TYPEORM_AUTO_SCHEMA_SYNC}
+            - TYPEORM_ENTITIES=${STUDIO_TYPEORM_ENTITIES}
+            - TYPEORM_SUBSCRIBERS=${STUDIO_TYPEORM_SUBSCRIBERS}
+            - TYPEORM_MIGRATIONS=${STUDIO_TYPEORM_MIGRATIONS}
+            - TYPEORM_ENTITIES_DIR=${STUDIO_TYPEORM_ENTITIES_DIR}
+            - TYPEORM_MIGRATIONS_DIR=${STUDIO_TYPEORM_MIGRATIONS_DIR}
+            - TYPEORM_SUBSCRIBERS_DIR=${STUDIO_TYPEORM_SUBSCRIBERS_DIR}
+            - TYPEORM_LOGGING=${STUDIO_TYPEORM_LOGGING}
+            - CORD_WSS_URL=${CORD_WSS_URL}
+            - AUTHOR_URI=${AUTHOR_URI}
+            - MNEMONIC=${MNEMONIC}
+            - WALLET_URL=${WALLET_URL}
+            - AGENT_DID_NAME=${AGENT_DID_NAME}
+            - DIGILOCKER_END_POINT=${DIGILOCKER_END_POINT}
+            - DIGILOCKER_RESPONSE_TYPE=${DIGILOCKER_RESPONSE_TYPE}
+            - DIGILOCKER_GRANT_TYPE=${DIGILOCKER_GRANT_TYPE}
+            - DIGILOCKER_CLIENT_ID=${DIGILOCKER_CLIENT_ID}
+            - DIGILOCKER_REDIRECT_URI=${DIGILOCKER_REDIRECT_URI}
+            - DIGILOCKER_STATE=${DIGILOCKER_STATE}
+            - DIGILOCKER_CLIENT_SECRET=${DIGILOCKER_CLIENT_SECRET}
+        ports:
+            - ${AGENT_PORT}:${AGENT_PORT}
+        depends_on:
+            - postgres30
+        networks:
+            - local
+        command: node dist/index.js
+
+    postgres30:
+        image: postgres:14.5-alpine
+        container_name: postgres30
+        environment:
+            POSTGRES_USER: ${STUDIO_TYPEORM_USERNAME}
+            POSTGRES_PASSWORD: ${STUDIO_TYPEORM_PASSWORD}
+            POSTGRES_DB: ${STUDIO_TYPEORM_DATABASE}
+            PGDATA: /var/lib/postgresql/data/pgdata
+        ports:
+            - ${STUDIO_TYPEORM_PORT}:${TYPEORM_PORT}
+        restart: always
+        volumes:
+            - postgres-data30:/var/lib/postgresql/data
+        networks:
+            - local
+
+volumes:
+    postgres-data30:
+        name: postgres-data30
+
+networks:
+    local:
+        name: local
