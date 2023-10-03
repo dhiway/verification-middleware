@@ -36,7 +36,7 @@ services:
         depends_on:
             - postgres30
         networks:
-            - local
+            - local7
         command: node dist/index.js
 
     postgres30:
@@ -53,12 +53,12 @@ services:
         volumes:
             - postgres-data30:/var/lib/postgresql/data
         networks:
-            - local
+            - local7
 
 volumes:
     postgres-data30:
         name: postgres-data30
 
 networks:
-    local:
-        name: local
+    local7:
+        name: local7

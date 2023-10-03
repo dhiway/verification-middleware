@@ -137,13 +137,18 @@ export async function issueVC(
   const url: any = WALLET_URL;
 
   if (url) {
+    const dataDocument = {
+      document:documents
+    }
+    console.log("dataDocument",dataDocument)
     await fetch(`${url}/message/${holderDidUri}`, {
       body: JSON.stringify({
         id: data.id,
         type: data.type,
         fromDid: issuerDid.uri,
         toDid: holderDidUri,
-        message: documents,
+        message: dataDocument,
+        details: data.details
       }),
       method: "POST",
       headers: {
