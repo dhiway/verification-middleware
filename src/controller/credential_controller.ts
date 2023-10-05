@@ -18,6 +18,7 @@ import { createConnection, getConnection } from "typeorm";
 import { Regisrty } from "../entity/Registry";
 import { Cred } from "../entity/Cred";
 const { WALLET_URL } = process.env;
+import * as VCUtils from "@cord.network/vc-export";
 
 export async function issueCred(req: express.Request, res: express.Response) {
   const data = req.body;
@@ -77,7 +78,7 @@ export async function issueVC(
     const content = Cord.Content.fromSchemaAndContent(
       cordSchema,
       data.property,
-      holderDidUri as Cord.DidUri,
+      issuerDid?.uri,
       issuerDid?.uri
     );
     const keyUri =
@@ -135,12 +136,16 @@ export async function issueVC(
   }
 
   const url: any = WALLET_URL;
-
+  const VC = VCUtils.fromCredential(documents, cordSchema);
   if (url) {
     const dataDocument = {
-      document:documents
+      document:documents,
+      vc: VC
     }
     console.log("dataDocument",dataDocument)
+    console.log("holderDidUri",holderDidUri)
+
+    console.log("VCdata",VC)
     await fetch(`${url}/message/${holderDidUri}`, {
       body: JSON.stringify({
         id: data.id,
@@ -148,7 +153,7 @@ export async function issueVC(
         fromDid: issuerDid.uri,
         toDid: holderDidUri,
         message: dataDocument,
-        details: data.details
+        details: data.details,
       }),
       method: "POST",
       headers: {
