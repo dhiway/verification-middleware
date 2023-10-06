@@ -69,8 +69,6 @@ export async function issueVC(
       return res.status(400).json({ result: "No Registry" });
     }
   }
-  console.log('registryProp',registryProp)
-  console.log('schemaProp',schemaProp)
 
   let documents: any;
 
