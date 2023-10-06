@@ -45,4 +45,7 @@ export class Cred {
 
     @UpdateDateColumn({ name: 'updated_at' })
     updatedAt?: Date;
+
+    @Column({ default: null, nullable: true })
+    credentialVC?: string;
 }

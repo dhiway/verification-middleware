@@ -43,7 +43,8 @@ export async function discoverCreds(document: String, documentData: { access_tok
         const data = await response.text()
         if (response.status === 404) {
             return {
-                data
+                error: data,
+                status: response.status
             }
         }
         else {
@@ -151,14 +152,15 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
 
                     console.log("resultRes", resultRes)
                     resultRes.then((issuedData) => {
-                        console.log("issuedData", issuedData)
-                        const parseMessage = JSON.parse(issuedData?.data!)
-                        if (parseMessage?.error) {
+                        console.log("issuedData", issuedData?.status)
+                        const parseMessage = issuedData?.status
+                        if (issuedData?.status === 404) {
                             res.status(404).json({
-                                message: parseMessage
+                                message: issuedData.error
                             })
                         }
                         else {
+                            console.log("bodyDatanew",bodyData)
                             const discCred = {
                                 schemaId: bodyData.schemaId,
                                 registryId: bodyData.id,
