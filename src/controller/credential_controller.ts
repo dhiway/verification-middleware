@@ -77,8 +77,8 @@ export async function issueVC(
   try {
     const content = Cord.Content.fromSchemaAndContent(
       cordSchema,
-      data.property,
-      issuerDid?.uri,
+      data?.property,
+      data?.holderDid,
       issuerDid?.uri
     );
     const keyUri =
