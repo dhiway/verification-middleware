@@ -306,6 +306,7 @@ export async function ensureStoredSchema(
   res: express.Response
 ): Promise<Cord.ISchema> {
   const data = req.body;
+  console.log("databody",data)
   let required: Array<string>;
   required = ['email','name']
   const api = Cord.ConfigService.get("api");
@@ -313,7 +314,7 @@ export async function ensureStoredSchema(
   const schema = Cord.Schema.fromProperties(
     data.schema.title,
     data.schema.properties,
-    required,
+    data.required,
     creator
   );
 

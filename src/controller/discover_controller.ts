@@ -5,16 +5,15 @@ import fetch from 'node-fetch';
 import xml2js from 'xml2js';
 
 
-export async function convertXMLToJson(xmlValue: string) {
-    const parser = new xml2js.Parser();
+export async function convertXMLToJson(xmlValue: string, document: string | String | undefined) {
     let personalInfo
+    if(document ==="aadhaar"){
+    const parser = new xml2js.Parser();
     parser.parseString(xmlValue, (err: any, result: object) => {
         if (err) {
             console.error(err);
         } else {
             const jsonStr = JSON.parse(JSON.stringify(result, null, 2));
-            console.log("jsonStr", jsonStr.Certificate.CertificateData[0].KycRes[0].UidData[0].Poa[0].$)
-            console.log("jsonStrdata", jsonStr.Certificate.CertificateData[0].KycRes[0].UidData[0].Poi[0].$)
             personalInfo = {
                 name: jsonStr.Certificate.CertificateData[0].KycRes[0].UidData[0].Poi[0].$.name,
                 dob: jsonStr.Certificate.CertificateData[0].KycRes[0].UidData[0].Poi[0].$.dob,
@@ -26,32 +25,76 @@ export async function convertXMLToJson(xmlValue: string) {
 
         }
     });
-    console.log("personalInfodata", personalInfo)
+}
+else if(document ==="pan"){
+    const parser = new xml2js.Parser();
+    parser.parseString(xmlValue, (err: any, result: object) => {
+        if (err) {
+            console.error(err);
+        } else {
+            const jsonStr = JSON.parse(JSON.stringify(result, null, 2));
+            personalInfo = {
+                name: jsonStr.Certificate.IssuedTo[0].Person[0].$.name,
+                dob: jsonStr.Certificate.IssuedTo[0].Person[0].$.dob,
+                panNumber: jsonStr.Certificate.$.number,
+            }
+
+        }
+    });
+}
     return personalInfo
 }
 
 export async function discoverCreds(document: String, documentData: { access_token: any; }) {
-    console.log("documentData", documentData)
     let xmlData
+    const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
+    const response = await fetch(getAadhaarXML, {
+        method: 'get',
+        headers: { 'Content-Type': 'application/xml', 'Authorization': `Bearer ${documentData.access_token}` }
+    });
+    const data = await response.json()
     if (document === "aadhaar") {
-        const getAadhaarXML = `${digiLockerEndPoint}/3/xml/eaadhaar`
+        const filterSelected = data?.items?.filter((itemsData: { doctype: string; }) => { return itemsData.doctype === "ADHAR" })
+        if (filterSelected.length > 0) {
+            const digiList = await fetch(`https://api.digitallocker.gov.in/public/oauth2/1/xml/${filterSelected[0].uri}`, {
+                method: 'get',
+                headers: { 'Content-Type': 'application/xml', 'Authorization': `Bearer ${documentData.access_token}` }
+            })
+            const xmlres = await digiList.text()
+            xmlData = await convertXMLToJson(xmlres, document)
+            return xmlData
+        }
+        else {
+            return {
+                error: "No aadhaar found, Please link aadhaar to digilocker",
+                status: 404
+            }
+        }
+    }
+    if (document === "pan") {
+        // const getAadhaarXML = `${digiLockerEndPoint}/3/xml/eaadhaar`
+        const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
         const response = await fetch(getAadhaarXML, {
             method: 'get',
             headers: { 'Content-Type': 'application/xml', 'Authorization': `Bearer ${documentData.access_token}` }
         });
-        console.log("responsedata", response.status)
-        const data = await response.text()
-        if (response.status === 404) {
-            return {
-                error: data,
-                status: response.status
-            }
+        // const data = await response.text()
+        const data = await response.json()
+        const filterSelected = data?.items?.filter((itemsData: { doctype: string; }) => { return itemsData.doctype === "PANCR" })
+        if (filterSelected.length > 0) {
+            const digiList = await fetch(`https://api.digitallocker.gov.in/public/oauth2/1/xml/${filterSelected[0].uri}`, {
+                method: 'get',
+                headers: { 'Content-Type': 'application/xml', 'Authorization': `Bearer ${documentData.access_token}` }
+            })
+            const xmlres = await digiList.text()
+            xmlData = await convertXMLToJson(xmlres, document)
+            return xmlData
         }
         else {
-            console.log('xmlres', data)
-            xmlData = await convertXMLToJson(data)
-            console.log('xmlData', xmlData)
-            return xmlData
+            return {
+                error: "No pan card found, Please link pan card to digilocker",
+                status: 404
+            }
         }
 
     }
@@ -113,9 +156,28 @@ export async function requestDigilockerCredURL(req: express.Request, res: expres
 
 // }
 
+const agentCredIssue = (req:any,res:any,discCred:any) =>{
+    fetch('https://agent.dev.demo.dhiway.com/api/v1/cred', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(discCred)
+    })
+        .then((resdata: any) => {
+            res.status(200).json({
+                message: "Issued Successfully"
+            })
+        }).catch((err) => {
+            console.log("err", err)
+            res.status(400).json({
+                message: "Something went wrong, Try again after sometime"
+            })
+        });
+}
+
 export async function digiLockerAuth(req: express.Request, res: express.Response) {
     const bodyData = req.body
-    console.log("bodyData", bodyData)
     // console.log("paramsData", paramsData)
     const authBody = {
         code: bodyData.code,
@@ -125,8 +187,6 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
         client_secret: DIGILOCKER_CLIENT_SECRET,
         state: DIGILOCKER_STATE
     }
-    console.log("authBody", authBody)
-    console.log("digiLockerEndPoint", digiLockerEndPoint)
     // console.log("authBody", authBody)
     const urlAuth = `${digiLockerEndPoint}/1/token`
     // console.log('urlAuth', urlAuth)
@@ -146,61 +206,51 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                 })
             }
             if (data.status === 200) {
-                data.json().then((result: any) => {
-                    console.log("result", result)
-                    const resultRes = discoverCreds("aadhaar", result)
-
-                    console.log("resultRes", resultRes)
-                    resultRes.then((issuedData) => {
-                        console.log("issuedData", issuedData?.status)
-                        const parseMessage = issuedData?.status
-                        if (issuedData?.status === 404) {
-                            res.status(404).json({
-                                message: issuedData.error
+                data.json().then(async (result: any) => {
+                        const resultRes = await discoverCreds(bodyData.doctype, result)
+                        if (resultRes?.status===404) {
+                            return res.status(404).json({
+                                message: resultRes.error
                             })
                         }
-                        else {
-                            console.log("bodyDatanew",bodyData)
-                            const discCred = {
-                                schemaId: bodyData.schemaId,
-                                registryId: bodyData.id,
-                                type: "document",
-                                property: issuedData,
-                                holderDid: bodyData.holderDid,
-                                details: {
-                                    documentTitle: "Aadhaar"
+                        else{
+                            if(bodyData.doctype ==="pan"){
+                                const resultRes = await discoverCreds(bodyData.doctype, result)
+                                const discCred = {
+                                    schemaId: bodyData.schemaId,
+                                    registryId: bodyData.id,
+                                    type: "document",
+                                    property: resultRes,
+                                    holderDid: bodyData.holderDid,
+                                    details: {
+                                        documentTitle: "Pan"
+                                    }
                                 }
+                                agentCredIssue(req,res,discCred)
                             }
-                            console.log("discCred", discCred)
-                            fetch('https://agent.dev.demo.dhiway.com/api/v1/cred', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                },
-                                body: JSON.stringify(discCred)
-                            })
-                                .then((resdata: any) => {
-                                    console.log("resdata", resdata)
-                                    res.status(200).json({
-                                        message: "Issued Successfully"
-                                    })
-                                }).catch((err) => {
-                                    console.log("err", err)
-                                    res.status(400).json({
-                                        message: "Something went wrong, Try again after sometime"
-                                    })
-                                });
+                            else if(bodyData.doctype ==="aadhaar"){
+                                const discCred = {
+                                    schemaId: bodyData.schemaId,
+                                    registryId: bodyData.id,
+                                    type: "document",
+                                    property: resultRes,
+                                    holderDid: bodyData.holderDid,
+                                    details: {
+                                        documentTitle: "Aadhaar"
+                                    }
+                                }
+                                agentCredIssue(req,res,discCred)
+                                // console.log("discCred", discCred)
+                            }
                         }
-
-                    })
-                    // res.status(200).json({
-                    //     message: "Success"
-                    // }) 
+    
+                    
+                   
                 })
             }
         }
         )
-        .catch((error) => {
+        .catch((error: { message: any; }) => {
             console.log("error", error.message)
         })
 
