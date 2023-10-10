@@ -12,7 +12,7 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
-        "@cord.network/sdk": "^0.8.0-7",
+        "@cord.network/sdk": "^0.8.0-9",
         "@cord.network/vc-export": "^0.8.0-9",
         "@types/xml2js": "^0.4.11",
         "body-parser": "^1.20.2",
