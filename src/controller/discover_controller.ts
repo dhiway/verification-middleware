@@ -3,8 +3,12 @@ const { DIGILOCKER_END_POINT, DIGILOCKER_RESPONSE_TYPE, DIGILOCKER_GRANT_TYPE, D
 const digiLockerEndPoint = DIGILOCKER_END_POINT
 import fetch from 'node-fetch';
 import xml2js from 'xml2js';
-
-
+import { generateVC, initCord  } from "../init";
+import  schemaData  from './demo.json';
+export const content = {
+    name: "rithwik",
+    email: "rithwik@gmail.com"
+  }
 export async function convertXMLToJson(xmlValue: string, document: string | String | undefined) {
     let personalInfo
     if(document ==="aadhaar"){
@@ -46,7 +50,7 @@ else if(document ==="pan"){
 }
 
 export async function discoverCreds(document: String, documentData: { access_token: any; }) {
-    let xmlData
+    let xmlData:any
     const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
     const response = await fetch(getAadhaarXML, {
         method: 'get',
@@ -62,6 +66,7 @@ export async function discoverCreds(document: String, documentData: { access_tok
             })
             const xmlres = await digiList.text()
             xmlData = await convertXMLToJson(xmlres, document)
+            // await generateVC(schemaData, content)
             return xmlData
         }
         else {
@@ -157,6 +162,7 @@ export async function requestDigilockerCredURL(req: express.Request, res: expres
 // }
 
 const agentCredIssue = (req:any,res:any,discCred:any) =>{
+    
     fetch('https://agent.dev.demo.dhiway.com/api/v1/cred', {
         method: 'POST',
         headers: {
@@ -165,6 +171,7 @@ const agentCredIssue = (req:any,res:any,discCred:any) =>{
         body: JSON.stringify(discCred)
     })
         .then((resdata: any) => {
+            
             res.status(200).json({
                 message: "Issued Successfully"
             })
@@ -177,8 +184,11 @@ const agentCredIssue = (req:any,res:any,discCred:any) =>{
 }
 
 export async function digiLockerAuth(req: express.Request, res: express.Response) {
+    console.log("here data",);
+    await generateVC(schemaData.schema, content)
+
+    
     const bodyData = req.body
-    // console.log("paramsData", paramsData)
     const authBody = {
         code: bodyData.code,
         redirect_uri: DIGILOCKER_REDIRECT_URI,
@@ -187,9 +197,9 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
         client_secret: DIGILOCKER_CLIENT_SECRET,
         state: DIGILOCKER_STATE
     }
-    // console.log("authBody", authBody)
+    
     const urlAuth = `${digiLockerEndPoint}/1/token`
-    // console.log('urlAuth', urlAuth)
+
     fetch(urlAuth, {
         method: 'POST',
         headers: {
@@ -198,7 +208,9 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
         body: JSON.stringify(authBody)
     })
         .then((data: any) => {
+            
             if (data.status === 400) {
+                
                 data.json().then((result: any) => {
                     return res.status(400).json({
                         message: result
@@ -206,14 +218,20 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                 })
             }
             if (data.status === 200) {
+                console.log("inside 200 success");
+                
                 data.json().then(async (result: any) => {
                         const resultRes = await discoverCreds(bodyData.doctype, result)
                         if (resultRes?.status===404) {
+                            console.log("till 228 line");
+                            
                             return res.status(404).json({
                                 message: resultRes.error
                             })
                         }
                         else{
+                            console.log("til 235 line");
+                            
                             if(bodyData.doctype ==="pan"){
                                 const resultRes = await discoverCreds(bodyData.doctype, result)
                                 const discCred = {
@@ -251,6 +269,8 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
         }
         )
         .catch((error: { message: any; }) => {
+            console.log("the final errorrrrrrrrrr");
+            
             console.log("error", error.message)
         })
 
