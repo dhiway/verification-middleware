@@ -24,18 +24,27 @@ import {
 export const schemaData = require('../src/controller/demo.json');
 export let authorIdentity: any = undefined;
 export let issuerDidProperty: any = undefined;
-export const content = {
-    email: "rithwik@gmail.com",
-    name: "rithwik"
-  }
 export async function generateVC(schemaData:any,contentData:any) {
+
+    // const contents = {
+    //     email: "rithwik@gmail.com",
+    //     name: contentData.name,
+    //     dob: contentData.dob,
+    //     gender: contentData.gender,
+    //     mobile: contentData.mobile,
+    //     location: contentData.location
+    //   }
+    const content = {
+        email: contentData.email,
+        name: contentData.name
+      }
     // const space = {
     //     "uri": "space:cord:c37aYxSkivZj7fPmQMnRWT9W8EB2hjkAhqNEDkNk8NgbbaAmz",
     //     "authorization": "auth:cord:a3dMq7DDqds64c6LTPR2vx79FjydXPnVAPiRbwWKbf1pjnS3s",
     //     "mnemonic":"canoe energy penalty shock army gallery glide fabric dice judge escape dolphin clip imitate spin business fold sustain soda smart calm price regular crumble"
     // }
 
-    console.log(schemaData,"ourdata",content);
+    
     
 
     const issuerKeys = Cord.Utils.Keys.generateKeypairs(
@@ -63,13 +72,11 @@ export async function generateVC(schemaData:any,contentData:any) {
         }),
     );
     console.log(`✅ Schema - ${schemaUri} - added!`);
-    console.log("here data",issuerDid);
-    // console.log("here data",contents);
-    console.log("here data",schemaData);
+
     console.log(`\n❄️  Statement Creation `);
     let newCredContent = await buildVcFromContent(
         schemaData,
-        contentData,
+        content,
         issuerDid,
         issuerDid.uri,
         {

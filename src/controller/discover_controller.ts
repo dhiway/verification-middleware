@@ -66,7 +66,7 @@ export async function discoverCreds(document: String, documentData: { access_tok
             })
             const xmlres = await digiList.text()
             xmlData = await convertXMLToJson(xmlres, document)
-            // await generateVC(schemaData, content)
+            await generateVC(schemaData.schema, xmlData)
             return xmlData
         }
         else {
@@ -184,10 +184,7 @@ const agentCredIssue = (req:any,res:any,discCred:any) =>{
 }
 
 export async function digiLockerAuth(req: express.Request, res: express.Response) {
-    console.log("here data",);
-    await generateVC(schemaData.schema, content)
 
-    
     const bodyData = req.body
     const authBody = {
         code: bodyData.code,
@@ -218,19 +215,16 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                 })
             }
             if (data.status === 200) {
-                console.log("inside 200 success");
                 
                 data.json().then(async (result: any) => {
                         const resultRes = await discoverCreds(bodyData.doctype, result)
                         if (resultRes?.status===404) {
-                            console.log("till 228 line");
                             
                             return res.status(404).json({
                                 message: resultRes.error
                             })
                         }
                         else{
-                            console.log("til 235 line");
                             
                             if(bodyData.doctype ==="pan"){
                                 const resultRes = await discoverCreds(bodyData.doctype, result)
@@ -258,7 +252,6 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                                     }
                                 }
                                 agentCredIssue(req,res,discCred)
-                                // console.log("discCred", discCred)
                             }
                         }
     
@@ -269,8 +262,7 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
         }
         )
         .catch((error: { message: any; }) => {
-            console.log("the final errorrrrrrrrrr");
-            
+
             console.log("error", error.message)
         })
 
