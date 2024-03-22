@@ -3,12 +3,10 @@ const { DIGILOCKER_END_POINT, DIGILOCKER_RESPONSE_TYPE, DIGILOCKER_GRANT_TYPE, D
 const digiLockerEndPoint = DIGILOCKER_END_POINT
 import fetch from 'node-fetch';
 import xml2js from 'xml2js';
-import { generateVC, initCord  } from "../init";
-import  schemaData  from './demo.json';
-export const content = {
-    name: "rithwik",
-    email: "rithwik@gmail.com"
-  }
+import { generateVC } from "../init";
+import  aadharData  from '../schemas/aadhar.json';
+import  panData  from '../schemas/pan.json';
+
 export async function convertXMLToJson(xmlValue: string, document: string | String | undefined) {
     let personalInfo
     if(document ==="aadhaar"){
@@ -49,7 +47,7 @@ else if(document ==="pan"){
     return personalInfo
 }
 
-export async function discoverCreds(document: String, documentData: { access_token: any; }) {
+export async function discoverCreds(document: any, documentData: { access_token: any; }) {
     let xmlData:any
     const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
     const response = await fetch(getAadhaarXML, {
@@ -57,7 +55,7 @@ export async function discoverCreds(document: String, documentData: { access_tok
         headers: { 'Content-Type': 'application/xml', 'Authorization': `Bearer ${documentData.access_token}` }
     });
     const data = await response.json()
-    if (document === "aadhaar") {
+    if (document.doctype === "aadhaar") {
         const filterSelected = data?.items?.filter((itemsData: { doctype: string; }) => { return itemsData.doctype === "ADHAR" })
         if (filterSelected.length > 0) {
             const digiList = await fetch(`https://api.digitallocker.gov.in/public/oauth2/1/xml/${filterSelected[0].uri}`, {
@@ -66,7 +64,7 @@ export async function discoverCreds(document: String, documentData: { access_tok
             })
             const xmlres = await digiList.text()
             xmlData = await convertXMLToJson(xmlres, document)
-            await generateVC(schemaData.schema, xmlData)
+            await generateVC(aadharData.schema, xmlData)
             return xmlData
         }
         else {
@@ -76,7 +74,7 @@ export async function discoverCreds(document: String, documentData: { access_tok
             }
         }
     }
-    if (document === "pan") {
+    if (document.doctype === "pan") {
         // const getAadhaarXML = `${digiLockerEndPoint}/3/xml/eaadhaar`
         const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
         const response = await fetch(getAadhaarXML, {
@@ -93,6 +91,7 @@ export async function discoverCreds(document: String, documentData: { access_tok
             })
             const xmlres = await digiList.text()
             xmlData = await convertXMLToJson(xmlres, document)
+            await generateVC(panData.schema, xmlData)
             return xmlData
         }
         else {
@@ -119,48 +118,6 @@ export async function requestDigilockerCredURL(req: express.Request, res: expres
     }
 }
 
-// export async function digiLockerAuth(req: express.Request, res: express.Response) {
-//     const bodydata = req.body
-//     console.log("bodydata", bodydata)
-//     const authBody = {
-//         code: bodydata.code,
-//         redirect_uri: DIGILOCKER_REDIRECT_URI,
-//         grant_type: DIGILOCKER_GRANT_TYPE,
-//         client_id: DIGILOCKER_CLIENT_ID,
-//         client_secret: DIGILOCKER_CLIENT_SECRET,
-//         state: DIGILOCKER_STATE
-//     }
-//     console.log("authBody", authBody)
-//     const urlAuth = `${digiLockerEndPoint}/1/token`
-//     console.log('urlAuth', urlAuth)
-//     fetch(urlAuth, {
-//         method: 'POST',
-//         headers: {
-//             'Content-Type': 'application/json',
-//         },
-//         body: JSON.stringify(authBody)
-//     })
-//         .then((data) => {
-//             if (data.status === 400) {
-//                 data.json().then((result) => {
-//                     return res.status(400).json({
-//                         message: result
-//                     })
-//                 })
-//             }
-//             if (data.status === 200) {
-//                 data.json().then((result) => {
-//                     discoverCreds("aadhaar", result)
-//                 })
-//             }
-//         }
-//         )
-//         .catch((error) => {
-//             console.log("error", error.message)
-//         })
-
-// }
-
 const agentCredIssue = (req:any,res:any,discCred:any) =>{
     
     fetch('https://agent.dev.demo.dhiway.com/api/v1/cred', {
@@ -186,6 +143,7 @@ const agentCredIssue = (req:any,res:any,discCred:any) =>{
 export async function digiLockerAuth(req: express.Request, res: express.Response) {
 
     const bodyData = req.body
+    
     const authBody = {
         code: bodyData.code,
         redirect_uri: DIGILOCKER_REDIRECT_URI,
@@ -227,7 +185,7 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                         else{
                             
                             if(bodyData.doctype ==="pan"){
-                                const resultRes = await discoverCreds(bodyData.doctype, result)
+                                const resultRes = await discoverCreds(bodyData, result)
                                 const discCred = {
                                     schemaId: bodyData.schemaId,
                                     registryId: bodyData.id,
@@ -253,10 +211,7 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                                 }
                                 agentCredIssue(req,res,discCred)
                             }
-                        }
-    
-                    
-                   
+                        }                  
                 })
             }
         }

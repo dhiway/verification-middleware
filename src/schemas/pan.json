@@ -4,16 +4,19 @@
         "$schema": "http://cord.network/draft-01/schema#",
         "$metadata": {
             "version": "1.0.0",
-            "slug": "test-demo-schema-wallet",
+            "slug": "pan-schema-wallet",
             "discoverable": true
         },
-        "title": "wallet-otp-schema:ec0adbe1-47b6-4193-bbe0-e8f7ebf63e9f",
-        "description": "wallet-otp-schema",
+        "title": "pan-schema:ec0adbe1-47b6-4193-bbe0-e8f7ebf63e9f",
+        "description": "pan-schema",
         "properties": {
             "name": {
                 "type": "string"
             },
-            "email": {
+            "dob": {
+                "type": "string"
+            },
+            "panNumber": {
                 "type": "string"
             }
         },

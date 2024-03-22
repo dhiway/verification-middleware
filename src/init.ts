@@ -1,9 +1,5 @@
 import * as Cord from '@cord.network/sdk';
-// import { createDid } from './generateDid';
-import { randomUUID } from 'crypto';
-function getChallenge(): string {
-    return Cord.Utils.UUID.generate();
-}
+import { v4 as uuidv4 } from 'uuid';
 
 import {
     buildVcFromContent,
@@ -16,43 +12,19 @@ import {
   const {
     CORD_WSS_URL,
     AUTHOR_URI,
-    DESIGNER_DID_NAME,
+    WALLET_URL,
     CHAIN_SPACE_ID,
     MNEMONIC,
     CHAIN_SPACE_AUTH,
   } = process.env;
-export const schemaData = require('../src/controller/demo.json');
 export let authorIdentity: any = undefined;
 export let issuerDidProperty: any = undefined;
 export async function generateVC(schemaData:any,contentData:any) {
-
-    // const contents = {
-    //     email: "rithwik@gmail.com",
-    //     name: contentData.name,
-    //     dob: contentData.dob,
-    //     gender: contentData.gender,
-    //     mobile: contentData.mobile,
-    //     location: contentData.location
-    //   }
-    const content = {
-        email: contentData.email,
-        name: contentData.name
-      }
-    // const space = {
-    //     "uri": "space:cord:c37aYxSkivZj7fPmQMnRWT9W8EB2hjkAhqNEDkNk8NgbbaAmz",
-    //     "authorization": "auth:cord:a3dMq7DDqds64c6LTPR2vx79FjydXPnVAPiRbwWKbf1pjnS3s",
-    //     "mnemonic":"canoe energy penalty shock army gallery glide fabric dice judge escape dolphin clip imitate spin business fold sustain soda smart calm price regular crumble"
-    // }
-
-    
-    
-
+   
     const issuerKeys = Cord.Utils.Keys.generateKeypairs(
         MNEMONIC as string,
         'ed25519'
     );
-
-
 
     const { mnemonic: issuerMnemonic, document: issuerDid } =
     await fetchDid(authorIdentity,MNEMONIC as string);
@@ -76,7 +48,7 @@ export async function generateVC(schemaData:any,contentData:any) {
     console.log(`\n❄️  Statement Creation `);
     let newCredContent = await buildVcFromContent(
         schemaData,
-        content,
+        contentData.doctype,
         issuerDid,
         issuerDid.uri,
         {
@@ -112,35 +84,41 @@ export async function generateVC(schemaData:any,contentData:any) {
         }),
     );
     console.log(`✅ Statement element registered - ${statement}`);
+
+    const uid = uuidv4()
+    const dataDocument = {
+        document: "document",
+        vc,
+    };
+    
+    await fetch(
+
+        `${WALLET_URL}/api/v1/message/${savedUser.did}`,
+        {
+            body: JSON.stringify({
+                id: uid,
+                type: "identity",
+                fromDid: issuerDidProperty.uri,
+                toDid: contentData.holderDid,
+                message: dataDocument,
+                details: {
+                    meta: 'dhiwallet',
+                    documentTitle: "vc",
+                },
+            }),
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        }
+    )
+
+
     return vc
-
-    //  const holderKeys = Cord.Utils.Keys.generateKeypairs(
-    //     space.mnemonic,
-    //     'ed25519',
-    // );
-
-    // let vp = await makePresentation(
-    //     [vc],
-    //     issuerDid,
-    //     async (data) => ({
-    //         signature: holderKeys.assertionMethod.sign(data),
-    //         keyType: holderKeys.assertionMethod.type,
-    //         keyUri: `${issuerDid.uri}${
-    //             issuerDid.assertionMethod![0].id
-    //         }` as Cord.DidResourceUri,
-    //     }),
-    //     getChallenge(),
-    //     {
-    //         needSDR: true,
-    //         selectedFields: ['gender', 'name'],
-    //     },
-    // );
-    // console.dir(vp, { colors: true, depth: null });
 }
 export async function initCord() {
     Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
     await Cord.connect(CORD_WSS_URL as string);
-    // generateVC(schemaData,contentData)
     authorIdentity = Cord.Utils.Crypto.makeKeypairFromUri(
         AUTHOR_URI as string,
         'sr25519',
@@ -153,7 +131,6 @@ export async function fetchDid(
   ) {
     const api = Cord.ConfigService.get('api');
   
-  //   const mnemonic = mnemonicGenerate(24);
     const {
         authentication,
         keyAgreement,
@@ -182,9 +159,7 @@ export async function fetchDid(
             keyType: authentication.type,
         }),
     );
-  
-  //   await Cord.Chain.signAndSubmitTx(didCreationTx, submitterAccount);
-  
+    
     const didUri = Cord.Did.getDidUriFromKey(authentication);
     const encodedDid = await api.call.didApi.query(Cord.Did.toChain(didUri));
     const { document } = Cord.Did.linkedInfoFromChain(encodedDid);
@@ -221,7 +196,6 @@ export async function fetchDid(
       );
       return vp
   }
-
 
 export async function createDid(
     submitterAccount: Cord.CordKeyringPair
