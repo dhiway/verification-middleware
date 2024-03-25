@@ -4,7 +4,7 @@ const digiLockerEndPoint = DIGILOCKER_END_POINT
 import fetch from 'node-fetch';
 import xml2js from 'xml2js';
 import { generateVC } from "../init";
-import  aadharData  from '../schemas/aadhar.json';
+import  aadhaarData  from '../schemas/aadhaar.json';
 import  panData  from '../schemas/pan.json';
 
 export async function convertXMLToJson(xmlValue: string, document: string | String | undefined) {
@@ -47,7 +47,7 @@ else if(document ==="pan"){
     return personalInfo
 }
 
-export async function discoverCreds(document: any, documentData: { access_token: any; }) {
+export async function discoverCreds(document: String, documentData: { access_token: any; }) {
     let xmlData:any
     const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
     const response = await fetch(getAadhaarXML, {
@@ -55,7 +55,7 @@ export async function discoverCreds(document: any, documentData: { access_token:
         headers: { 'Content-Type': 'application/xml', 'Authorization': `Bearer ${documentData.access_token}` }
     });
     const data = await response.json()
-    if (document.doctype === "aadhaar") {
+    if (document === "aadhaar") {
         const filterSelected = data?.items?.filter((itemsData: { doctype: string; }) => { return itemsData.doctype === "ADHAR" })
         if (filterSelected.length > 0) {
             const digiList = await fetch(`https://api.digitallocker.gov.in/public/oauth2/1/xml/${filterSelected[0].uri}`, {
@@ -64,7 +64,7 @@ export async function discoverCreds(document: any, documentData: { access_token:
             })
             const xmlres = await digiList.text()
             xmlData = await convertXMLToJson(xmlres, document)
-            await generateVC(aadharData.schema, xmlData)
+            await generateVC(aadhaarData.schema, xmlData)
             return xmlData
         }
         else {
@@ -74,7 +74,7 @@ export async function discoverCreds(document: any, documentData: { access_token:
             }
         }
     }
-    if (document.doctype === "pan") {
+    if (document === "pan") {
         // const getAadhaarXML = `${digiLockerEndPoint}/3/xml/eaadhaar`
         const getAadhaarXML = `https://api.digitallocker.gov.in/public/oauth2/2/files/issued`
         const response = await fetch(getAadhaarXML, {
@@ -143,7 +143,6 @@ const agentCredIssue = (req:any,res:any,discCred:any) =>{
 export async function digiLockerAuth(req: express.Request, res: express.Response) {
 
     const bodyData = req.body
-    
     const authBody = {
         code: bodyData.code,
         redirect_uri: DIGILOCKER_REDIRECT_URI,
@@ -173,19 +172,22 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                 })
             }
             if (data.status === 200) {
+                console.log("inside 200 success");
                 
                 data.json().then(async (result: any) => {
                         const resultRes = await discoverCreds(bodyData.doctype, result)
                         if (resultRes?.status===404) {
+                            console.log("till 228 line");
                             
                             return res.status(404).json({
                                 message: resultRes.error
                             })
                         }
                         else{
+                            console.log("til 235 line");
                             
                             if(bodyData.doctype ==="pan"){
-                                const resultRes = await discoverCreds(bodyData, result)
+                                const resultRes = await discoverCreds(bodyData.doctype, result)
                                 const discCred = {
                                     schemaId: bodyData.schemaId,
                                     registryId: bodyData.id,
@@ -210,14 +212,19 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                                     }
                                 }
                                 agentCredIssue(req,res,discCred)
+                                // console.log("discCred", discCred)
                             }
-                        }                  
+                        }
+    
+                    
+                   
                 })
             }
         }
         )
         .catch((error: { message: any; }) => {
-
+            console.log("the final errorrrrrrrrrr");
+            
             console.log("error", error.message)
         })
 
