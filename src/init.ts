@@ -1,5 +1,4 @@
 import * as Cord from '@cord.network/sdk';
-
 import {
     buildVcFromContent,
     makePresentation,
@@ -11,7 +10,6 @@ import {
   const {
     CORD_WSS_URL,
     AUTHOR_URI,
-    DESIGNER_DID_NAME,
     CHAIN_SPACE_ID,
     MNEMONIC,
     CHAIN_SPACE_AUTH,
@@ -19,12 +17,14 @@ import {
 
 export let authorIdentity: any = undefined;
 export let issuerDidProperty: any = undefined;
-export async function generateVC(schemaData:any,contentData:any) {
+export async function generateVC(schemaData:any,contentData:any,) {
+
+console.log(typeof(contentData.details.documentTitle),contentData.details.documentTitle,"typeofpan");
+
     const issuerKeys = Cord.Utils.Keys.generateKeypairs(
         MNEMONIC as string,
         'ed25519'
     );
-
     const { mnemonic: issuerMnemonic, document: issuerDid } =
     await fetchDid(authorIdentity,MNEMONIC as string);
     issuerDidProperty = issuerDid
@@ -43,13 +43,11 @@ export async function generateVC(schemaData:any,contentData:any) {
         }),
     );
     console.log(`✅ Schema - ${schemaUri} - added!`);
-    console.log("here data",issuerDid);
-    // console.log("here data",contents);
-    console.log("here data",schemaData);
+
     console.log(`\n❄️  Statement Creation `);
     let newCredContent = await buildVcFromContent(
         schemaData,
-        contentData,
+        contentData.property,
         issuerDid,
         issuerDid.uri,
         {
@@ -85,6 +83,7 @@ export async function generateVC(schemaData:any,contentData:any) {
         }),
     );
     console.log(`✅ Statement element registered - ${statement}`);
+
     return vc
 
 }
