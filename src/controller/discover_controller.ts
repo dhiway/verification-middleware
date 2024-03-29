@@ -127,42 +127,47 @@ export async function requestDigilockerCredURL(req: express.Request, res: expres
 }
 
 export async function agentCredIssue(req:any,res:any,discCred:any){
-
     const vc = discCred.details.documentTitle === "Pan" ?
     await generateVC(panData.schema, discCred) :
     await generateVC(aadhaarData.schema, discCred);
+issueVcToWallet(req,res,vc,discCred)
+}
 
+const issueVcToWallet  = async (req:any, res: any,vc:any,discCred:any)=>{
     const { mnemonic: issuerMnemonic, document: issuerDid } =
     await fetchDid(authorIdentity,MNEMONIC as string);
-
-const dataDocument = {
-    document: "document",
-    vc: vc,
-};
-    const issueVcToWaller  = async ()=>{
-
     const uid = uuidv4()
     await fetch(
-        `${WALLET_URL}/api/v1/message/${discCred.holderDid}`,
-        {
-            body: JSON.stringify({
-                id: uid,
-                type: "document",
-                fromDid: issuerDid.uri,
-                toDid: discCred.holderDid,
-                message: dataDocument,
-                details: {
-                    documentTitle: discCred.details.documentTitle.doctype,
-                },
-            }),
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-        }
-    )
-}
-    
+       `${WALLET_URL}/api/v1/message/${discCred.holderDid}`,
+       {
+           body:  JSON.stringify({
+               id: uid,
+               type: "document",
+               fromDid: issuerDid.uri,
+               toDid: discCred.holderDid,
+               message: {
+                   document: "document",
+                   vc: vc,
+               },
+               details: {
+                   documentTitle: discCred.details.documentTitle,
+               },
+           }),
+           method: "POST",
+           headers: {
+               "Content-Type": "application/json",
+           },
+       }
+   ).then((resdata: any) => {
+       res.status(200).json({
+           message: "Issued Successfully"
+       })})
+   .then(() => console.log("Saved to db from wallet"))
+   .catch((error:any) => {
+       console.error(error);
+       return res.json({ result: "VC not issued" });
+   });
+ 
 }
 
 export async function digiLockerAuth(req: express.Request, res: express.Response) {
@@ -214,7 +219,6 @@ export async function digiLockerAuth(req: express.Request, res: express.Response
                             console.log(bodyData,"til 235 line");
                             
                             if(bodyData.doctype ==="pan"){
-                                const resultRes = await discoverCreds(bodyData, result)
                                 const discCred = {
                                     schemaId: bodyData.schemaId,
                                     registryId: bodyData.id,
