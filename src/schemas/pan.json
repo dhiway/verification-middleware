@@ -1,0 +1,29 @@
+{
+    "schema": {
+        "$id": "schema:cord:s3493dKbCwa7uBY42hBRXusvjqFUfuRbr9RkuC9Q3WD8aY3US",
+        "$schema": "http://cord.network/draft-01/schema#",
+        "$metadata": {
+            "version": "1.0.0",
+            "slug": "pan-schema-wallet",
+            "discoverable": true
+        },
+        "title": "pan-schema:ec0adbe1-47b6-4193-bbe0-e8f7ebf63e9f",
+        "description": "pan-schema",
+        "properties": {
+            "name": {
+                "type": "string"
+            },
+            "dob": {
+                "type": "string"
+            },
+            "panNumber": {
+                "type": "string"
+            }
+        },
+        "type": "object",
+        "additionalProperties": false
+    },
+    "digest": "0x92c4b8fe428b34334ea44f96812e3b5e756a98ec194a5c6cbeb0adc51a9abd3f",
+    "spaceUri": "space:cord:c37aYxSkivZj7fPmQMnRWT9W8EB2hjkAhqNEDkNk8NgbbaAmz",
+    "creatorUri": "did:cord:3xSY8YUJRNBTHKfW3cQyuF1yV8WyBsxQncf6yz75xES1oVT1"
+}

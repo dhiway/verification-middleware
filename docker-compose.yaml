@@ -31,6 +31,8 @@ services:
             - DIGILOCKER_REDIRECT_URI=${DIGILOCKER_REDIRECT_URI}
             - DIGILOCKER_STATE=${DIGILOCKER_STATE}
             - DIGILOCKER_CLIENT_SECRET=${DIGILOCKER_CLIENT_SECRET}
+            - CHAIN_SPACE_ID=${CHAIN_SPACE_ID}
+            - CHAIN_SPACE_AUTH=${CHAIN_SPACE_AUTH}
         ports:
             - ${AGENT_PORT}:${AGENT_PORT}
         depends_on:
