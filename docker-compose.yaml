@@ -1,11 +1,11 @@
 version: '3.8'
 
 services:
-    dhiagent:
-        image: dhiway/issuer-agent:latest
-        container_name: dhiagent
+    verification:
+        image: dhiway/verification-middleware:latest
+        container_name: verification
         environment:
-            - PORT=${AGENT_PORT}
+            - PORT=${VERIFICATION_PORT}
             - TYPEORM_HOST=${STUDIO_TYPEORM_HOST}
             - TYPEORM_PORT=${TYPEORM_PORT}
             - TYPEORM_USERNAME=${STUDIO_TYPEORM_USERNAME}
@@ -22,19 +22,10 @@ services:
             - CORD_WSS_URL=${CORD_WSS_URL}
             - AUTHOR_URI=${AUTHOR_URI}
             - MNEMONIC=${MNEMONIC}
-            - WALLET_URL=${WALLET_URL}
-            - AGENT_DID_NAME=${AGENT_DID_NAME}
-            - DIGILOCKER_END_POINT=${DIGILOCKER_END_POINT}
-            - DIGILOCKER_RESPONSE_TYPE=${DIGILOCKER_RESPONSE_TYPE}
-            - DIGILOCKER_GRANT_TYPE=${DIGILOCKER_GRANT_TYPE}
-            - DIGILOCKER_CLIENT_ID=${DIGILOCKER_CLIENT_ID}
-            - DIGILOCKER_REDIRECT_URI=${DIGILOCKER_REDIRECT_URI}
-            - DIGILOCKER_STATE=${DIGILOCKER_STATE}
-            - DIGILOCKER_CLIENT_SECRET=${DIGILOCKER_CLIENT_SECRET}
             - CHAIN_SPACE_ID=${CHAIN_SPACE_ID}
             - CHAIN_SPACE_AUTH=${CHAIN_SPACE_AUTH}
         ports:
-            - ${AGENT_PORT}:${AGENT_PORT}
+            - ${VERIFICATION_PORT}:${VERIFICATION_PORT}
         depends_on:
             - postgres30
         networks:

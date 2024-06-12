@@ -3,10 +3,7 @@ import bodyParser from "body-parser";
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
 
-// import { getCredById, issueCred, revokeCred } from "./controller/credential_controller";
-// import { createSchema, getSchemaById } from "./controller/schema_controller";
-// import { createRegistry, getRegistryById,getAllRegistry } from "./controller/registry_controller";
-import { requestDigilockerCredURL,digiLockerAuth} from './controller/discover_controller';
+import {verifyPresentation,verifyVC,challengeGenerate} from './controller/verification_controller';
 import { createConnection } from "typeorm";
 import { dbConfig } from "./dbconfig";
 import cors from 'cors';
@@ -21,6 +18,7 @@ app.use(express.json());
 const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:5001',
+  'http://localhost:5108',
   'https://studio.dhiway.com',
   'https://markdemo.dhiway.com',
   'https://studiodemo.dhiway.com',
@@ -78,44 +76,18 @@ app.use(
   })
 );
 
-const credentialRouter = express.Router({ mergeParams: true });
-const schemaRouter = express.Router({ mergeParams: true });
-const registryRouter = express.Router({ mergeParams: true });
-const discoverRouter = express.Router({ mergeParams: true });
+const verificationRouter = express.Router({ mergeParams: true });
 
-// credentialRouter.post("/", async (req, res) => {
-//   return await issueCred(req, res);
-// });
-// credentialRouter.get("/:id", async (req, res) => {
-//   return await getCredById(req, res);
-// });
-// credentialRouter.post("/revoke", async (req, res) => {
-//   return await revokeCred(req, res);
-// });
 
-// schemaRouter.post("/", async (req, res) => {
-//   return await createSchema(req, res);
-// });
-// schemaRouter.get("/:id", async (req, res) => {
-//   return await getSchemaById(req, res);
-// });
-
-// registryRouter.get("/", async (req, res) => {
-//   return await getAllRegistry(req, res);
-// });
-
-// registryRouter.post("/", async (req, res) => {
-//   return await createRegistry(req, res);
-// });
-// registryRouter.get("/:id", async (req, res) => {
-//   return await getRegistryById(req, res);
-// });
-
-discoverRouter.get('/digilockerRequest', async (req, res) => {
-  return await requestDigilockerCredURL(req, res);
+verificationRouter.post('/credentials/verify', async (req:any, res:any) => {
+  return await verifyVC(req, res);
 })
-discoverRouter.post('/digiLockerAuth', async (req, res) => {
-  return await digiLockerAuth(req, res);
+verificationRouter.post('/presentations/verify', async (req:any, res:any) => {
+  return await verifyPresentation(req, res);
+})
+
+verificationRouter.post('/challenges', async (req:any, res:any) => {
+  return await challengeGenerate(req, res);
 })
 
 
@@ -124,10 +96,7 @@ const openApiDocumentation = JSON.parse(
 );
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
-app.use("/api/v1/cred", credentialRouter);
-app.use("/api/v1/schema", schemaRouter);
-app.use("/api/v1/registry", registryRouter);
-app.use('/api/v1/discover', discoverRouter);
+app.use('/api/v1/verify', verificationRouter);
 
 
 
