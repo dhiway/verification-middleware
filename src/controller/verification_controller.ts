@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import * as Cord from '@cord.network/sdk';
 import { base58Decode } from '@polkadot/util-crypto';
 
-import { makeStatementsJsonLD, calculateVCHash } from '../../utils/utils';
+import { makeStatementsJsonLD, calculateVCHash } from '../utils/utils';
 import {
     VerifiableCredential,
     VerifiablePresentation,
@@ -103,7 +103,7 @@ export async function verifyProofElement(
             obj.spaceUri,
             obj.schemaUri,
         );
-
+        console.log("verificationResult",verificationResult)
         if (!verificationResult.isValid) {
             throw 'Failed to verify CordProof2024';
         }

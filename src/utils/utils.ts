@@ -2,7 +2,7 @@ import { hexToBn } from '@polkadot/util';
 
 import * as Cord from '@cord.network/sdk';
 
-import { VerifiableCredential, IContents } from '../src/types';
+import { VerifiableCredential, IContents } from '../types';
 interface NonceMap {
     [key: string]: string; // or any other type that `nonce` might be
   }
