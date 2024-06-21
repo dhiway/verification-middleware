@@ -3,9 +3,13 @@ import { hexToBn } from '@polkadot/util';
 import * as Cord from '@cord.network/sdk';
 
 import { VerifiableCredential, IContents } from '../types';
+
+import networksJson from '../networks.json';
+
+import { initCord } from "../init";
 interface NonceMap {
     [key: string]: string; // or any other type that `nonce` might be
-  }
+}
 
 export function calculateVCHash(
     vc: VerifiableCredential,
@@ -117,4 +121,17 @@ export function hashContents(
         nonceMap[digest] = nonce;
     }, {});
     return { hashes, nonceMap };
+}
+
+export async function networkConnection(genesisHash: string) {
+    console.log("genesisHash", genesisHash)
+    const filterNetwork = networksJson.filter((item) => { return item.genesisHash == genesisHash })
+    console.log("filterNetwork", filterNetwork)
+    if (filterNetwork.length > 0) {
+        await initCord(filterNetwork[0])
+        return true
+    }
+    else {
+       throw "No a valid network found"
+    }
 }
