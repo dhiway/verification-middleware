@@ -103,7 +103,7 @@ app.use('/api/v1/verify', verificationRouter);
 async function main() {
   try {
     await createConnection(dbConfig);
-    initCord()
+    // initCord(null)
   } catch (error) {
     console.log("error: ", error);
   }

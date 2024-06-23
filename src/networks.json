@@ -1,0 +1,14 @@
+[
+    {
+        "network":"Proteanx",
+        "networkWss":"wss://network.proteanx.io",
+        "genesisHash": "0x79b1aebf4af404cda6f4ad6214ec4e7bab53da22631d0175020af1f724bd3691",
+        "anchorUri": "0xbfc8388115c7ab7ba06bbfff3ba76bd2601b13a0d08d5e6046b31c78cca4f431//1"
+    },
+    {
+        "network":"Sparknet",
+        "networkWss":"wss://sparknet.cord.network",
+        "genesisHash": "0x99f72c0a4e8ec69365bb2b480302b719465d838cfefa9db0c5a91eed5378285c",
+        "anchorUri": "0x80d4df66bddbc2b64b0368cb39661c170e9af7c5bd1b6838e9d508900dc3bf24//1"
+    }
+]

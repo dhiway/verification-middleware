@@ -87,11 +87,11 @@ console.log(typeof(contentData.details.documentTitle),contentData.details.docume
     return vc
 
 }
-export async function initCord() {
+export async function initCord(networkJson:any) {
     Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
-    await Cord.connect(CORD_WSS_URL as string);
+    await Cord.connect(networkJson?networkJson.networkWss as string:CORD_WSS_URL as string);
     authorIdentity = Cord.Utils.Crypto.makeKeypairFromUri(
-        AUTHOR_URI as string,
+        networkJson?networkJson.anchorUri as string:AUTHOR_URI as string,
         'sr25519',
     );
 }
