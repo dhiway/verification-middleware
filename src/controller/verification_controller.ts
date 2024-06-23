@@ -204,8 +204,8 @@ export async function verifyVC(req: express.Request, res: express.Response) {
     try {
         const verificationResponse = await verifyVCJson(vcJson)
         return res.status(200).json({
-            verificationResponse
-        })
+            payload:verificationResponse
+})
     }
     catch (error: any) {
         res.status(400).json({
