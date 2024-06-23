@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import * as Cord from '@cord.network/sdk';
 import { base58Decode } from '@polkadot/util-crypto';
 
-import { makeStatementsJsonLD, calculateVCHash,networkConnection } from '../utils/utils';
+import { makeStatementsJsonLD, calculateVCHash, networkConnection } from '../utils/utils';
 import {
     VerifiableCredential,
     VerifiablePresentation,
@@ -24,8 +24,6 @@ export function verifyDisclosedAttributes(
     hashes: string[],
     attributes?: string[],
 ): void {
-    // apply defaults
-    // use canonicalisation algorithm to make hashable statement strings
     if (!schemaId) throw 'schemaId is needed for SDR verification';
 
     const statements = makeStatementsJsonLD(content, schemaId);
@@ -78,6 +76,8 @@ export function verifyDisclosedAttributes(
     }
 }
 
+
+
 export async function verifyProofElement(
     proof: VCProof,
     credHash: string | Cord.HexString | undefined,
@@ -86,11 +86,12 @@ export async function verifyProofElement(
     let cordProof2024Result
     let ed25519Signature2020
     let cordSDRProof2024
+    if (!proof.genesisHash) throw new Error('No genesis hash found');
     if (proof.type === 'CordProof2024') {
         await networkConnection(proof.genesisHash);
         /* verify the proof */
         let obj = proof as unknown as CordProof2024;
-        
+
         if (obj.digest !== credHash) {
             throw 'credential Digest mismatch';
         }
@@ -110,13 +111,13 @@ export async function verifyProofElement(
         if (!cordProof2024Result.isValid) {
             throw 'Failed to verify CordProof2024';
         }
-        return cordProof2024Result={
+        return cordProof2024Result = {
             ...cordProof2024Result,
             type: "cordProof2024"
         }
     }
     if (proof.type === 'Ed25519Signature2020') {
-       await networkConnection(proof.genesisHash);
+        await networkConnection(proof.genesisHash);
         let obj = proof as unknown as ED25519Proof;
         let signature: any = obj.proofValue;
         /* this 'z' is from digitalbazaar/ed25519signature2020 project */
@@ -129,15 +130,15 @@ export async function verifyProofElement(
         let message = obj.challenge ?? credHash;
         if (!message)
             throw 'the challenge/digest passed for verification is invalid';
-        ed25519Signature2020 =  await Cord.Did.verifyDidSignature({
+        ed25519Signature2020 = await Cord.Did.verifyDidSignature({
             message,
             signature: base58Decode(str),
             keyUri: obj.verificationMethod as unknown as Cord.DidResourceUri,
         });
-        ed25519Signature2020 ={
+        ed25519Signature2020 = {
             isValid: true,
-            message:"Signature provided are valid",
-            type:"ed25519Signature2020"
+            message: "Signature provided are valid",
+            type: "ed25519Signature2020"
         }
         return ed25519Signature2020
         /* all is good, no throw */
@@ -153,25 +154,26 @@ export async function verifyProofElement(
         delete subject.id;
         delete subject['@context'];
 
-        cordSDRProof2024  = await verifyDisclosedAttributes(
+        cordSDRProof2024 = await verifyDisclosedAttributes(
             subject,
             vc?.credentialSchema?.$id,
             obj.nonceMap,
             obj.hashes,
             Object.keys(subject),
         );
-        return cordSDRProof2024={
-            verified:true,
-            type:"cordSDRProof2024"
+        return cordSDRProof2024 = {
+            verified: true,
+            type: "cordSDRProof2024"
         }
     }
+
 }
 
-export async function verifyVCJson(vc:any): Promise<void> {
+export async function verifyVCJson(vc: any): Promise<void> {
     /* proof check */
-    const results:any = [];
+    const results: any = [];
     const proofs: any = vc.proof;
-
+    console.log("camdmsad", proofs)
     let credHash
 
     /*
@@ -194,48 +196,45 @@ export async function verifyVCJson(vc:any): Promise<void> {
     }
     return results
 }
-export async function verifyVC(req: express.Request,  res: express.Response) {
-    // console.log("reqdata",req.body)
+
+export async function verifyVC(req: express.Request, res: express.Response) {
     const vcJson = req?.body
-      if(vcJson?.genesisHash){
-          try {
-            const verificationResponse = await verifyVCJson(vcJson)
-            console.log('verificationResponse',verificationResponse)
-            return res.status(200).json({
-                verificationResponse
-            })
-          }
-          catch(error){
-            console.log("error",error)
-          }
-      }
+    if (vcJson.type[0] !== "VerifiableCredential")
+        return res.status(400).json({ payload: "Not a valid Verifiable Credential" })
+    try {
+        const verificationResponse = await verifyVCJson(vcJson)
+        return res.status(200).json({
+            verificationResponse
+        })
+    }
+    catch (error: any) {
+        res.status(400).json({
+            error
+        })
+    }
 
 }
 
-export async function verifyPresentation(req: express.Request,  res: express.Response) {
+export async function verifyPresentation(req: express.Request, res: express.Response) {
     const vpJson = req?.body
-    console.log("vpJson")
-    if(vpJson?.genesisHash){
-        const getGenesisHash  = vpJson?.genesisHash
-          try {
-            const networkConnectionCheck = await networkConnection(getGenesisHash)
-            if(networkConnectionCheck){
-                await verifyProofElement(vpJson.proof as VCProof, undefined, undefined);
-
-                let vcs = vpJson.VerifiableCredential;
-                for (let i = 0; i < vcs.length; i++) {
-                    let vc = vcs[i];
-                    await verifyVCJson(vc);
-                }
-            }
-          }
-          catch(error){
-            console.log("error",error)
-          }
-      }
+    if (vpJson.type[0] !== "VerifiablePresentation")
+        return res.status(400).json({ payload: "Not a valid Verifiable Presentation" })
+    let vcs = vpJson.VerifiableCredential;
+    try {
+        for (let i = 0; i < vcs.length; i++) {
+            let vc = vcs[i];
+            const verifyVpJson = await verifyVCJson(vc);
+            return res.status(200).json({ payload: verifyVpJson })
+        }
+    }
+    catch (error: any) {
+        res.status(400).json({
+            payload: error.message ? error.message : error
+        })
+    }
 
 }
 
-export async function challengeGenerate(req: express.Request,  res: express.Response) {
-    console.log("reqdatachall",req.body)
+export async function challengeGenerate(req: express.Request, res: express.Response) {
+    console.log("reqdata", req.body)
 }

@@ -124,7 +124,6 @@ export function hashContents(
 }
 
 export async function networkConnection(genesisHash: string) {
-    console.log("genesisHash", genesisHash)
     const filterNetwork = networksJson.filter((item) => { return item.genesisHash == genesisHash })
     console.log("filterNetwork", filterNetwork)
     if (filterNetwork.length > 0) {
