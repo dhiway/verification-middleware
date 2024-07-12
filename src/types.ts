@@ -63,3 +63,23 @@ export interface VerifiablePresentation {
  * A callback function to sign data.
  */
 export type SignCallback = (signData: any) => Promise<Cord.SignResponseData>;
+
+export class Warning extends Error {
+    type: string;
+
+    constructor(message: string,type: string) {
+        super(message);
+        this.name = 'Warning';
+        this.type = type;
+    }
+}
+
+export class CustomError extends Error {
+    type: string;
+
+    constructor(message: string, type: string) {
+        super(message);
+        this.name = 'CustomError';
+        this.type = type;
+    }
+}

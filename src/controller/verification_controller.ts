@@ -15,6 +15,8 @@ import {
     ED25519Proof,
     CordSDRProof2024,
     CordProof2024,
+    Warning,
+    CustomError
 } from '../types';
 
 export function verifyDisclosedAttributes(
@@ -86,21 +88,21 @@ export async function verifyProofElement(
     let cordProof2024Result
     let ed25519Signature2020
     let cordSDRProof2024
-    if (!proof.genesisHash) throw new Error('No genesis hash found');
     if (proof.type === 'CordProof2024') {
+        if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'CordProof2024');
         await networkConnection(proof.genesisHash);
         /* verify the proof */
         let obj = proof as unknown as CordProof2024;
 
         if (obj.digest !== credHash) {
-            throw 'credential Digest mismatch';
+            throw new CustomError('credential Digest mismatch', 'CordProof2024');
         }
         if (
             obj.elementUri !== `${obj.identifier}:${credHash.replace('0x', '')}`
         ) {
-            throw 'elementUri mismatch';
+            throw new CustomError('elementUri mismatch', 'CordProof2024');
         }
-
+        try{
         cordProof2024Result = await Cord.Statement.verifyAgainstProperties(
             obj.elementUri,
             obj.digest,
@@ -108,8 +110,11 @@ export async function verifyProofElement(
             obj.spaceUri,
             obj.schemaUri,
         );
+        }catch{
+        throw new CustomError('Failed to verifyAgainstProperties', 'CordProof2024');
+        }
         if (!cordProof2024Result.isValid) {
-            throw 'Failed to verify CordProof2024';
+            throw new CustomError('Failed to verify CordProof2024', 'CordProof2024');
         }
         return cordProof2024Result = {
             ...cordProof2024Result,
@@ -117,24 +122,29 @@ export async function verifyProofElement(
         }
     }
     if (proof.type === 'Ed25519Signature2020') {
+        if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'Ed25519Signature2020');
         await networkConnection(proof.genesisHash);
         let obj = proof as unknown as ED25519Proof;
         let signature: any = obj.proofValue;
         /* this 'z' is from digitalbazaar/ed25519signature2020 project */
         /* TODO: use the above package to verify the proof */
         if (signature && signature[0] !== 'z') {
-            throw 'proofValue not formated properly. Please refer to the standard';
+            throw new CustomError('proofValue not formated properly. Please refer to the standard','Ed25519Signature2020');
         }
         let str = signature.substr(1, signature.length);
         /* lets convert it to uint8array, and send to verification */
         let message = obj.challenge ?? credHash;
         if (!message)
-            throw 'the challenge/digest passed for verification is invalid';
+            throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
+        try{
         ed25519Signature2020 = await Cord.Did.verifyDidSignature({
             message,
             signature: base58Decode(str),
             keyUri: obj.verificationMethod as unknown as Cord.DidResourceUri,
         });
+        }catch(e){
+            throw new CustomError('Verify Didsignature Error', 'Ed25519Signature2020'); 
+        }
         ed25519Signature2020 = {
             isValid: true,
             message: "Signature provided are valid",
@@ -144,6 +154,8 @@ export async function verifyProofElement(
         /* all is good, no throw */
     }
     if (proof.type === 'CordSDRProof2024') {
+        if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'CordSDRProof2024');
+        try{
         await networkConnection(proof.genesisHash);
         let obj = proof as unknown as CordSDRProof2024;
 
@@ -161,17 +173,22 @@ export async function verifyProofElement(
             obj.hashes,
             Object.keys(subject),
         );
+        }catch(e){
+        throw new CustomError('Error verifyDisclosedAttributes', 'CordSDRProof2024');
+        }
         return cordSDRProof2024 = {
-            verified: true,
+            isValid: true,
             type: "cordSDRProof2024"
         }
     }
 
 }
 
-export async function verifyVCJson(vc: any): Promise<void> {
+export async function verifyVCJson(vc: any): Promise<{error :[]| any,checks:[] | any ,warnings:[]|any,credential:VerifiableCredential}> {
     /* proof check */
     const results: any = [];
+    const errorarray:any = [];
+    const warningarray:any = [];
     const proofs: any = vc.proof;
     console.log("camdmsad", proofs)
     let credHash
@@ -191,41 +208,70 @@ export async function verifyVCJson(vc: any): Promise<void> {
     for (let i = 0; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
+        try{
         const dataProof = await verifyProofElement(obj, credHash, vc);
         results.push(dataProof)
+        }catch(error:unknown){
+            if (error instanceof Warning) {
+                // Handle warnings
+                warningarray.push({isValid:false,message:error.message,type:error.type});
+            } else if (error instanceof CustomError) {
+                // Handle regular errors
+                errorarray.push({isValid:false,message:error.message,type:error.type});
+            } else {
+                // Handle unknown errors
+                errorarray.push({
+                    isValid: false,
+                    message: String(error),
+                    type: 'UnknownError'
+                });
+            }
+        }
     }
-    return results
+    return {
+        error:errorarray,
+        warnings:warningarray,
+        checks: results,
+        credential: vc
+    }
 }
 
 export async function verifyVC(req: express.Request, res: express.Response) {
     const vcJson = req?.body
     if (vcJson.type[0] !== "VerifiableCredential")
-        return res.status(400).json({ payload: "Not a valid Verifiable Credential" })
+        return res.status(400).json({ error : "invalid input! Not a valid Verifiable Credential"})
     try {
         const verificationResponse = await verifyVCJson(vcJson)
-        return res.status(200).json({
-            payload:verificationResponse
-})
+        return res.status(200).json(verificationResponse)
     }
     catch (error: any) {
         res.status(400).json({
-            error
+            error : error.message ||  "An error occurred while verifying the credential"
         })
     }
-
 }
 
 export async function verifyPresentation(req: express.Request, res: express.Response) {
     const vpJson = req?.body
+    const errorarray:any = [];
+    const warningarray:any = [];
+    const checksarray:any = [];
     if (vpJson.type[0] !== "VerifiablePresentation")
         return res.status(400).json({ payload: "Not a valid Verifiable Presentation" })
     let vcs = vpJson.VerifiableCredential;
     try {
         for (let i = 0; i < vcs.length; i++) {
             let vc = vcs[i];
-            const verifyVpJson = await verifyVCJson(vc);
-            return res.status(200).json({ payload: verifyVpJson })
+            const verifyVcJson = await verifyVCJson(vc);
+            if(verifyVcJson.error.length!== 0){
+                errorarray.push(verifyVcJson);
+            }
+            if(verifyVcJson.warnings.length!== 0){
+                warningarray.push(verifyVcJson);
+            }
+            checksarray.push(verifyVcJson.checks);
         }
+        return res.status(200).json({error:errorarray,warning:warningarray,checks:checksarray,presentation:vpJson})
     }
     catch (error: any) {
         res.status(400).json({
