@@ -1,6 +1,6 @@
-# Issuer-agent
-Issuer Side of Wallet
+# Verification API'S 
 
 
-This project showcases the issuence of credential, creating schema and registries
+
+This project showcases the verification middleware to verifiy
 
