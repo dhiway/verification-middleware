@@ -4,9 +4,10 @@ import xml2js from 'xml2js';
 import { generateVC, authorIdentity, fetchDid } from "../init";
 import { v4 as uuidv4 } from 'uuid';
 import * as Cord from '@cord.network/sdk';
+import fs from 'fs';
 import { base58Decode } from '@polkadot/util-crypto';
 
-import { makeStatementsJsonLD, calculateVCHash, networkConnection } from '../utils/utils';
+import { makeStatementsJsonLD, calculateVCHash, networkConnection, hash } from '../utils/utils';
 import {
     VerifiableCredential,
     VerifiablePresentation,
@@ -18,6 +19,9 @@ import {
     Warning,
     CustomError
 } from '../types';
+const {
+    CORD_WSS_URL,
+  } = process.env;
 
 export function verifyDisclosedAttributes(
     content: IContents,
@@ -280,6 +284,56 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
     }
 
 }
+
+
+export async function verifyDocument(
+  req: express.Request,
+  res: express.Response
+) {
+  const { identifier } = req.query; // Extract identifier from query parameters
+  if (!identifier || typeof identifier !== "string") {
+    return res
+      .status(400)
+      .json({ payload: "Please provide a valid identifier" });
+  }
+  try {
+    let filehash = "";
+    if (req.file !== undefined) {
+      // TODO: Validate the req.file.size
+      // const content = fs.readFileSync('./demo.json');
+      const content = fs.readFileSync(req.file.path);
+      filehash = hash(content.toString());
+      filehash = hash(content.toString());
+      Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
+      await Cord.connect(CORD_WSS_URL ?? "ws://localhost:9944");
+      const statementdetails = await Cord.Statement.getDetailsfromChain(
+        identifier
+      );
+      if (statementdetails === null) {
+        return res
+          .status(400)
+          .json({ payload: "Not a valid Verifiable identifier" });
+      }
+      if (`0x${filehash}` === statementdetails.digest) {
+        return res.status(200).json({ msg: "verified successfully" });
+      } else {
+        res.status(400).json({
+          payload: "Not achored document",
+        });
+      }
+    } else {
+      res.status(400).json({
+        payload: "Please uplaod correct document",
+      });
+    }
+  } catch (error: any) {
+    res.status(400).json({
+      payload: error.message ? error.message : error,
+    });
+  }
+}
+
+
 
 export async function challengeGenerate(req: express.Request, res: express.Response) {
     console.log("reqdata", req.body)

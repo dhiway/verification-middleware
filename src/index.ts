@@ -3,7 +3,7 @@ import bodyParser from "body-parser";
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
 
-import {verifyPresentation,verifyVC,challengeGenerate} from './controller/verification_controller';
+import {verifyPresentation,verifyVC,challengeGenerate, verifyDocument} from './controller/verification_controller';
 import { createConnection } from "typeorm";
 import { dbConfig } from "./dbconfig";
 import cors from 'cors';
@@ -84,6 +84,10 @@ verificationRouter.post('/credentials/verify', async (req:any, res:any) => {
 })
 verificationRouter.post('/presentations/verify', async (req:any, res:any) => {
   return await verifyPresentation(req, res);
+})
+
+verificationRouter.post('/document/verify', async (req:any, res:any) => {
+  return await verifyDocument(req, res);
 })
 
 verificationRouter.post('/challenges', async (req:any, res:any) => {

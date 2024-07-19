@@ -3,6 +3,7 @@ import { hexToBn } from '@polkadot/util';
 import * as Cord from '@cord.network/sdk';
 
 import { VerifiableCredential, IContents } from '../types';
+import crypto from 'crypto';
 
 import networksJson from '../networks.json';
 
@@ -133,4 +134,10 @@ export async function networkConnection(genesisHash: string) {
     else {
        throw "No a valid network found"
     }
+}
+
+export function hash(value: string) {
+    const hash = crypto.createHash('sha256');
+    hash.update(value);
+    return hash.digest('hex');
 }
