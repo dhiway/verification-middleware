@@ -118,7 +118,7 @@ export async function verifyProofElement(
         }
         return cordProof2024Result = {
             ...cordProof2024Result,
-            type: "cordProof2024"
+            type: "CordProof2024"
         }
     }
     if (proof.type === 'Ed25519Signature2020') {
@@ -148,7 +148,7 @@ export async function verifyProofElement(
         ed25519Signature2020 = {
             isValid: true,
             message: "Signature provided are valid",
-            type: "ed25519Signature2020"
+            type: "Ed25519Signature2020"
         }
         return ed25519Signature2020
         /* all is good, no throw */
@@ -178,7 +178,7 @@ export async function verifyProofElement(
         }
         return cordSDRProof2024 = {
             isValid: true,
-            type: "cordSDRProof2024"
+            type: "CordSDRProof2024"
         }
     }
 
@@ -264,10 +264,10 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
             let vc = vcs[i];
             const verifyVcJson = await verifyVCJson(vc);
             if(verifyVcJson.error.length!== 0){
-                errorarray.push(verifyVcJson);
+                errorarray.push(verifyVcJson.error);
             }
             if(verifyVcJson.warnings.length!== 0){
-                warningarray.push(verifyVcJson);
+                warningarray.push(verifyVcJson.warnings);
             }
             checksarray.push(verifyVcJson.checks);
         }
