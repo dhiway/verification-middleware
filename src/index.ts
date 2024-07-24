@@ -96,7 +96,7 @@ const openApiDocumentation = JSON.parse(
 );
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
-app.use('/api/v1/verify', verificationRouter);
+app.use('', verificationRouter);
 
 
 
