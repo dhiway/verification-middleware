@@ -121,38 +121,38 @@ export async function verifyProofElement(
             type: "CordProof2024"
         }
     }
-    if (proof.type === 'Ed25519Signature2020') {
-        if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'Ed25519Signature2020');
-        await networkConnection(proof.genesisHash);
-        let obj = proof as unknown as ED25519Proof;
-        let signature: any = obj.proofValue;
-        /* this 'z' is from digitalbazaar/ed25519signature2020 project */
-        /* TODO: use the above package to verify the proof */
-        if (signature && signature[0] !== 'z') {
-            throw new CustomError('proofValue not formated properly. Please refer to the standard','Ed25519Signature2020');
-        }
-        let str = signature.substr(1, signature.length);
-        /* lets convert it to uint8array, and send to verification */
-        let message = obj.challenge ?? credHash;
-        if (!message)
-            throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
-        try{
-        ed25519Signature2020 = await Cord.Did.verifyDidSignature({
-            message,
-            signature: base58Decode(str),
-            keyUri: obj.verificationMethod as unknown as Cord.DidResourceUri,
-        });
-        }catch(e){
-            throw new CustomError('Verify Didsignature Error', 'Ed25519Signature2020'); 
-        }
-        ed25519Signature2020 = {
-            isValid: true,
-            message: "Signature provided are valid",
-            type: "Ed25519Signature2020"
-        }
-        return ed25519Signature2020
-        /* all is good, no throw */
-    }
+    // if (proof.type === 'Ed25519Signature2020') {
+    //     // if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'Ed25519Signature2020');
+    //     // await networkConnection(proof.genesisHash);
+    //     let obj = proof as unknown as ED25519Proof;
+    //     let signature: any = obj.proofValue;
+    //     /* this 'z' is from digitalbazaar/ed25519signature2020 project */
+    //     /* TODO: use the above package to verify the proof */
+    //     if (signature && signature[0] !== 'z') {
+    //         throw new CustomError('proofValue not formated properly. Please refer to the standard','Ed25519Signature2020');
+    //     }
+    //     let str = signature.substr(1, signature.length);
+    //     /* lets convert it to uint8array, and send to verification */
+    //     let message = obj.challenge ?? credHash;
+    //     if (!message)
+    //         throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
+    //     try{
+    //     ed25519Signature2020 = await Cord.Did.verifyDidSignature({
+    //         message,
+    //         signature: base58Decode(str),
+    //         keyUri: obj.verificationMethod as unknown as Cord.DidResourceUri,
+    //     });
+    //     }catch(e){
+    //         throw new CustomError('Verify Didsignature Error', 'Ed25519Signature2020'); 
+    //     }
+    //     ed25519Signature2020 = {
+    //         isValid: true,
+    //         message: "Signature provided are valid",
+    //         type: "Ed25519Signature2020"
+    //     }
+    //     return ed25519Signature2020
+    //     /* all is good, no throw */
+    // }
     if (proof.type === 'CordSDRProof2024') {
         if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'CordSDRProof2024');
         try{
@@ -205,7 +205,7 @@ export async function verifyVCJson(vc: any): Promise<{error :[]| any,checks:[] |
     /* assumption is one is getting the vc with proof here */
     // let identifier = vc.id;
 
-    for (let i = 0; i < proofs.length; i++) {
+    for (let i = 1; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
         try{
