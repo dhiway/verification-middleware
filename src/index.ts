@@ -1,4 +1,6 @@
 import express from "express";
+import cluster from 'node:cluster';
+import os from 'node:os';
 import bodyParser from "body-parser";
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
@@ -11,7 +13,7 @@ import { initCord } from "./init";
 
 const app = express();
 export const { PORT } = process.env;
-
+const numCPUs = os.cpus().length;
 app.use(bodyParser.json({ limit: "5mb" }));
 app.use(express.json());
 
@@ -76,6 +78,17 @@ app.use(
   })
 );
 
+if (cluster.isMaster) {
+  console.log(`Primary ${process.pid} is running`);
+
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+  cluster.on('exit', (worker, code, signal) => {
+    console.log(`worker ${worker.process.pid} died`);
+    cluster.fork();
+  });
+} else {
 const verificationRouter = express.Router({ mergeParams: true });
 
 
@@ -117,3 +130,4 @@ async function main() {
 }
 
 main().catch((e) => console.log(e));
+}
