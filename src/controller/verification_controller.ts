@@ -1,10 +1,8 @@
 import express from 'express';
 import fetch from 'node-fetch';
 import xml2js from 'xml2js';
-import { generateVC, authorIdentity, fetchDid } from "../init";
 import { v4 as uuidv4 } from 'uuid';
 import * as Cord from '@cord.network/sdk';
-import { base58Decode } from '@polkadot/util-crypto';
 
 import { makeStatementsJsonLD, calculateVCHash, networkConnection } from '../utils/utils';
 import {

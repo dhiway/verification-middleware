@@ -32,166 +32,206 @@
   resolved "https://registry.yarnpkg.com/@cbor-extract/cbor-extract-win32-x64/-/cbor-extract-win32-x64-2.2.0.tgz#4b3f07af047f984c082de34b116e765cb9af975f"
   integrity sha512-l2M+Z8DO2vbvADOBNLbbh9y5ST1RY5sqkWOg/58GkUPBYou/cuNZ68SGQ644f1CvZ8kcOxyZtw06+dxWHIoN/w==
 
-"@cord.network/asset@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/asset/-/asset-0.9.3-1rc7.tgz#3d87197fc3f4a3adfaa6a15a32b46ebe902b084b"
-  integrity sha512-SYoBPUmZXfYHywyYOPZLqOh7cr6IyT+wsknAqElk5jjJvQ0bI16YpXNfCg8t7Df8rh4b+nbPhUdkEXbRt6URpg==
+"@cord.network/asset@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/asset/-/asset-0.9.4.tgz#9beeebba5997eda8d7c5af03fbd1df1504075d2c"
+  integrity sha512-6xQ9nnwSN3FXunfnfQdFMtYzm6Yvcoxl5qGxLICUuTLkxpFDcaw3s6ougusVxbbQ1Wm0s9cwIFQFefbKwtCxyw==
   dependencies:
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/did" "0.9.3-1rc7"
-    "@cord.network/identifier" "0.9.3-1rc7"
-    "@cord.network/network" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/augment-api@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/augment-api/-/augment-api-0.9.3-1rc7.tgz#6e4819c511c4436389d230b1acd73fc90d06e70a"
-  integrity sha512-/WMXieMN53h+j2n6W49GPpRckhn39rlli9ial34qMYKFa/TwbdEDekLFkuB2jmjKD+cuIo7rWEdRPuPmWNL0pQ==
+"@cord.network/augment-api@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/augment-api/-/augment-api-0.9.4.tgz#15c9ace7f3a0b2d5b6fc5e56431802ef64fd6cb5"
+  integrity sha512-Kitcb8HSPOFvAIr+c446dXCcHh4pJoacBcGeyhWwxhiSFWXapJJ198LI3PY7dv4wAtUx7JPxOYCY+B7n7QE/HQ==
   dependencies:
-    "@cord.network/type-definitions" "0.9.3-1rc7"
-    "@polkadot/rpc-augment" "^10.11.2"
-    "@polkadot/rpc-core" "^10.11.2"
-    "@polkadot/rpc-provider" "^10.11.2"
-    glob "^10.3.10"
+    "@cord.network/type-definitions" "0.9.4"
+    "@polkadot/rpc-augment" "^10.12.2"
+    "@polkadot/rpc-core" "^10.12.2"
+    "@polkadot/rpc-provider" "^10.12.2"
 
-"@cord.network/chain-space@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/chain-space/-/chain-space-0.9.3-1rc7.tgz#faca6bb4d7a39d0e7538e0e66497fac4f457b18a"
-  integrity sha512-yw1SBuJI4807wjGt1/Ub1624XJWXA/ddVtltETzpHELKDrX46k/toeJVsBhShdYCuGkb0ZqjF7UsVkfhuhC5hg==
+"@cord.network/chain-space@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/chain-space/-/chain-space-0.9.4.tgz#de8a71f510d1a2b4d23dc30358876fcdb7ce84ee"
+  integrity sha512-cH9+C2xwcj38VhEipVQmkRIzQNBrJbDfgyWxkMCksjfHEvJur4nDtFiG/5saOzwC/y5od0bLNGzMWhfZgFY8xw==
   dependencies:
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/did" "0.9.3-1rc7"
-    "@cord.network/identifier" "0.9.3-1rc7"
-    "@cord.network/network" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/config@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/config/-/config-0.9.3-1rc7.tgz#c073af03978dc59c7f888cab1a59d0cee8627c45"
-  integrity sha512-d1ufpvG1JuhPaKq0r0C4xgwIrNQ1qsWWyIc1S9AVx3kmhycsCD7P8N9hzZqxHJzfonOeke+GFFKYaVXCzgt/wg==
+"@cord.network/config@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/config/-/config-0.9.4.tgz#ad84203e3653b19c19dcb1aeb49168bbd87bfdce"
+  integrity sha512-iRqzRIvWrb0rCP8h2WwprQLY9YJWgiuGeH9UXV87AuAaazMRpiQo+VxxOGpgWE+h03rTSyWxSQKDKa0mxnzSUA==
   dependencies:
-    "@cord.network/type-definitions" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/type-definitions" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/did@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/did/-/did-0.9.3-1rc7.tgz#c4214612d3bb1fd39f10bb9a28de0595c7673b9a"
-  integrity sha512-tjcGFAl9rtdMYLYvV4fC/P6FiuEn1Pr8A1i2ZSJwFqxkjmF7BOCkYoceiRzAboyiA0vKAA2EwnYo/8MzvMpJuQ==
+"@cord.network/did@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/did/-/did-0.9.4.tgz#5eb8307b032a9e49e81dad864706fbee1940498e"
+  integrity sha512-Itk2FDDNQdqLaHlXQWXbtNleTfoMEAfGNQGq57T4rF6ibsAgm6T+75MrH60OGaj92OLaQiQ4lfVUWn4/Lf405w==
   dependencies:
-    "@cord.network/augment-api" "0.9.3-1rc7"
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/augment-api" "0.9.4"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
     "@digitalbazaar/security-context" "^1.0.1"
-    "@polkadot/api" "^10.11.2"
+    "@polkadot/api" "^10.12.2"
     "@polkadot/keyring" "^12.6.2"
-    "@polkadot/types" "^10.11.2"
-    "@polkadot/types-codec" "^10.11.2"
+    "@polkadot/types" "^10.12.2"
+    "@polkadot/types-codec" "^10.12.2"
     "@polkadot/util" "^12.6.2"
     "@polkadot/util-crypto" "^12.6.2"
 
-"@cord.network/identifier@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/identifier/-/identifier-0.9.3-1rc7.tgz#cb26357634e4b645e8b2d466d9938aaceaab3904"
-  integrity sha512-NTZnVgY2n4voRikoHU/PqWb11WCiT4mR9a+ofRGcWujjueqKncGRF5ilIqv48WxOpBIsa2T0YE6r16GdJb7mnQ==
+"@cord.network/entries@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/entries/-/entries-0.9.4.tgz#1bc6e825151e28b951e4451a2d4512699a682e84"
+  integrity sha512-m/ziscgE3SxDEt1afFE7nM8MuW6Mhquig3MxJ43rc5I1DjOYNFBCYLazeXxfJxFR1G/DSrZRb28+Vh/YUc6Qew==
   dependencies:
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/registries" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/network-score@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/network-score/-/network-score-0.9.3-1rc7.tgz#c1466d45a10a34849e0129304d5258d012e4cdd4"
-  integrity sha512-Y4OJl9llzhoAzcK59qJBnaXjnOuC614XHFq6RzK3BsQEXy0nbEd09+1kzhPNaOvH1o8jvw0qZvTuoHZLdXAbHg==
+"@cord.network/identifier@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/identifier/-/identifier-0.9.4.tgz#0c0d5155a9777127cbf42f1096450743bc5bb2a3"
+  integrity sha512-ju59zr5YPQoAZuloLCW4ABsNbl5bgxZdjor2GQuqLfFXcLdiKLp63WpaNkW0+8lZswo3n2jjS5eSNFmLVxoXjQ==
   dependencies:
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/did" "0.9.3-1rc7"
-    "@cord.network/identifier" "0.9.3-1rc7"
-    "@cord.network/network" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/network@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/network/-/network-0.9.3-1rc7.tgz#0774b7329a2f3d32bfca57e1528ba25cfa458064"
-  integrity sha512-YA6PjsydV5JQ6CXk4NB1PUOBQQFIGGjQt+QuCcRP+BaO6xyuGg0Z6NB21ew63LooPrsRIDSsjaHQS+hDOsFOZA==
+"@cord.network/network-score@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/network-score/-/network-score-0.9.4.tgz#8593ff32f51e9bfff7615132d540406035af4792"
+  integrity sha512-M0tTyyFgQV9yl0yCktEUuV8N5w8+iIBQawrd5susMfYyQzs3/yaF6ZtAEZjEDaCJ37LfkP5STH8ibJBndkEZKw==
   dependencies:
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
-    "@polkadot/api" "^10.11.2"
-    "@polkadot/types" "^10.11.2"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/schema@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/schema/-/schema-0.9.3-1rc7.tgz#83f16194b44845a3645cff8e56780723ef05005c"
-  integrity sha512-EZkFncksQlDu/gf8JVWbDtD5Z8vzHcjTZaf6c8gjjKDDssZNhyotkw1f2A+uPQ4SE3EyZtZIuhiwFmtwkiaUWA==
+"@cord.network/network@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/network/-/network-0.9.4.tgz#29983ea3df0cb845cb8d33a819b53a1706930356"
+  integrity sha512-3SIGMBVFpJMUCF0WBt2diOttJx80F/HkYk4FoAebxCYx5ZPGQQWJvLwZ2jiAjLma5uw40gd3A63jfQogh4Qtww==
   dependencies:
-    "@cord.network/augment-api" "0.9.3-1rc7"
-    "@cord.network/chain-space" "0.9.3-1rc7"
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/did" "0.9.3-1rc7"
-    "@cord.network/identifier" "0.9.3-1rc7"
-    "@cord.network/network" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
+    "@polkadot/api" "^10.12.2"
+    "@polkadot/types" "^10.12.2"
 
-"@cord.network/sdk@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/sdk/-/sdk-0.9.3-1rc7.tgz#00cb5e4244f9a6b09015df381292638605f7ab25"
-  integrity sha512-TVRHl39Xn5JRzVZLRhAh5ME6G33F+uCU7VAojP9ZPNmHlFdFtIaKOZrjGoDPRPRVzRYsfQqC8byIxpyJHZtP7A==
+"@cord.network/registries@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/registries/-/registries-0.9.4.tgz#ea6052fcf6ca1701715ac3e7395600302a59e1ef"
+  integrity sha512-FOqAibE7oUAuSATjdcBOYKF/4BxpO6dg7I6AWdYqxZrSFf6L3ZVB2if7o8a+ce0KFajfJKuhIMTqxy4R4118Qg==
   dependencies:
-    "@cord.network/asset" "0.9.3-1rc7"
-    "@cord.network/chain-space" "0.9.3-1rc7"
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/did" "0.9.3-1rc7"
-    "@cord.network/identifier" "0.9.3-1rc7"
-    "@cord.network/network" "0.9.3-1rc7"
-    "@cord.network/network-score" "0.9.3-1rc7"
-    "@cord.network/schema" "0.9.3-1rc7"
-    "@cord.network/statement" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/schema-accounts" "0.9.3-1rc4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/statement@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/statement/-/statement-0.9.3-1rc7.tgz#588bcd0565aad38c3fee4dea4a5ea5caf45c968a"
-  integrity sha512-2GhMdK6tf8VXjKzgcdy+7ASLf6RSqtoxD9Bhh80fetToCSRU1isDvxizMKJp9tqthi34IGmZXGADFv1GLSrVJA==
+"@cord.network/schema-accounts@0.9.3-1rc4":
+  version "0.9.3-1rc4"
+  resolved "https://registry.yarnpkg.com/@cord.network/schema-accounts/-/schema-accounts-0.9.3-1rc4.tgz#8c9701c273b9c740f2e5573d5aad09d85214aee8"
+  integrity sha512-o5/RzLVUbPZOkadXJNzULmI40aUO2BnOCxhI1/oJZQmw4I4MSZUntbNQGyoXGLbyPW7HLl4hA1ffBdY/S3ZM5w==
   dependencies:
-    "@cord.network/config" "0.9.3-1rc7"
-    "@cord.network/did" "0.9.3-1rc7"
-    "@cord.network/identifier" "0.9.3-1rc7"
-    "@cord.network/network" "0.9.3-1rc7"
-    "@cord.network/types" "0.9.3-1rc7"
-    "@cord.network/utils" "0.9.3-1rc7"
+    "@cord.network/augment-api" "0.9.4"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/type-definitions@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/type-definitions/-/type-definitions-0.9.3-1rc7.tgz#c365ca7adb033f0effc95e0b40bba389f622ce4a"
-  integrity sha512-90//QrmknZbkU2JZBkDJ6nRFaMfZHiC6Yp08hh3NQJqTDzKsEI0SRbnNJYlmS7cMbHdBAw9JUa94pVeZrFW8hA==
+"@cord.network/schema@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/schema/-/schema-0.9.4.tgz#427ab98d08adcd8d8ffed3739a459fab3c691153"
+  integrity sha512-gHFQsUJvoFzTyOFvACcQu0fXgRBIDvBIeM6jVWqkj5dDbJvjjrGoc6hdNLPDHTGShGHT4H1zKl5bWzFe/hI+9A==
   dependencies:
-    "@polkadot/types" "^10.11.2"
+    "@cord.network/augment-api" "0.9.4"
+    "@cord.network/chain-space" "0.9.4"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
 
-"@cord.network/types@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/types/-/types-0.9.3-1rc7.tgz#6ed7931797aca6a182dd00d9b189a87bff10c79f"
-  integrity sha512-0NkuncDmxgZ1nwvobT6uQLP0YUuvDN1XOz4G8uOsJhzkYDSOuzHfMc8x0+/pksBu9tFmF6FYvJjxpyaHBorUgw==
+"@cord.network/sdk@^0.9.3-4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/sdk/-/sdk-0.9.4.tgz#de0c03b0068360544b8ffbff0cea11d461221810"
+  integrity sha512-084xhLPSZgs8uqNGFyE6/rftcBXlRVI02t0wuxt4JNAQL+pHfa0L+iwhCpQadaHi0r+QSsNtWQJECBqe5IZ03Q==
   dependencies:
-    "@polkadot/api" "^10.11.2"
+    "@cord.network/asset" "0.9.4"
+    "@cord.network/chain-space" "0.9.4"
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/entries" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/network-score" "0.9.4"
+    "@cord.network/registries" "0.9.4"
+    "@cord.network/schema" "0.9.4"
+    "@cord.network/schema-accounts" "0.9.3-1rc4"
+    "@cord.network/statement" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
+
+"@cord.network/statement@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/statement/-/statement-0.9.4.tgz#5b9722a5e69197dffb464117d9250e6758a4c9f4"
+  integrity sha512-G6X1p2ay4ThDOL7Vx77ZPhcR+SS5FWP8UtpCsDJZ569V0nvXIPTyBsLbcvmoqfNvAXlx3p6lcvLXsEdP8eYSmA==
+  dependencies:
+    "@cord.network/config" "0.9.4"
+    "@cord.network/did" "0.9.4"
+    "@cord.network/identifier" "0.9.4"
+    "@cord.network/network" "0.9.4"
+    "@cord.network/types" "0.9.4"
+    "@cord.network/utils" "0.9.4"
+
+"@cord.network/type-definitions@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/type-definitions/-/type-definitions-0.9.4.tgz#9adf380802de658336855b33ce84d0f5c34561a9"
+  integrity sha512-SadnAgcXa2T81E0RPOi8PGcZuiBVPTu8bCIrOJBQTWu933H8PXRPPnEraV/OT9ErA328V8olQpSfqktpg/UEcg==
+  dependencies:
+    "@polkadot/types" "^10.12.2"
+
+"@cord.network/types@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/types/-/types-0.9.4.tgz#d3ee36354e8e9205c37245fed742b2486e651f27"
+  integrity sha512-/4pBgNSForqYdzs4DzJQNeVoYc4+Be3FWmG8IViikxAg++pYj4R1geEfbnskZ6jYJdhnPhf7flU3IcMR8c/WiA==
+  dependencies:
+    "@polkadot/api" "^10.12.2"
     "@polkadot/keyring" "^12.6.2"
-    "@polkadot/types" "^10.11.2"
+    "@polkadot/types" "^10.12.2"
     "@polkadot/util" "^12.6.2"
     "@polkadot/util-crypto" "^12.6.2"
 
-"@cord.network/utils@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/utils/-/utils-0.9.3-1rc7.tgz#710e92603da94b2add3d6d669d8994343379ae93"
-  integrity sha512-lVPLjuaVvea1EgC4GVgtny1j1GDpWug7eg81Fg3Xs5fO/4Jp32R6FeQSYRH5GdKiD9UVfO3qh39HbgiOZzurnQ==
+"@cord.network/utils@0.9.4":
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@cord.network/utils/-/utils-0.9.4.tgz#26c107c268421c9d4688bd5142beccd41bf9c834"
+  integrity sha512-eTs+EVDwX0TVTVeOml9FrPdnNLXN27C/Ru4Itzyvn/gOskFw22x46kx2lWlHNhZI5/pAwmyB+KLDfM9Fe5ns4Q==
   dependencies:
-    "@cord.network/types" "0.9.3-1rc7"
-    "@polkadot/api" "^10.11.2"
+    "@cord.network/types" "0.9.4"
+    "@polkadot/api" "^10.12.2"
     "@polkadot/keyring" "^12.6.2"
     "@polkadot/util" "^12.6.2"
     "@polkadot/util-crypto" "^12.6.2"
@@ -199,12 +239,12 @@
     tweetnacl "^1.0.3"
     uuid "^9.0.1"
 
-"@cord.network/vc-export@0.9.3-1rc7":
-  version "0.9.3-1rc7"
-  resolved "https://registry.yarnpkg.com/@cord.network/vc-export/-/vc-export-0.9.3-1rc7.tgz#b2296fd49510bed46c88a30e49be1d29ebcd2992"
-  integrity sha512-ifsGk0rfuWcpobIv1nAaMJXUJ2XzrDgpE1VUcurV1RFRqL2U/+Q7qRDeucsvW7iuNxy2lkFGtCzxJavSeFjeLQ==
+"@cord.network/vc-export@0.9.3-4":
+  version "0.9.3-4"
+  resolved "https://registry.yarnpkg.com/@cord.network/vc-export/-/vc-export-0.9.3-4.tgz#8eb68addac52e62692adda3bbae8cdd74a37d95c"
+  integrity sha512-ojWRUMFKe7tWJ0dFe31fXUluCOTuMrxjR3A8gGDnQULpzpfYIVAlmH4t57X6CgHITSYHyRx5bOqCwpCZG0WGlA==
   dependencies:
-    "@cord.network/sdk" "0.9.3-1rc7"
+    "@cord.network/sdk" "^0.9.3-4"
     moment "^2.29.4"
 
 "@cspotcode/source-map-support@^0.8.0":
@@ -354,7 +394,7 @@
     rxjs "^7.8.1"
     tslib "^2.6.2"
 
-"@polkadot/api@10.13.1", "@polkadot/api@^10.11.2":
+"@polkadot/api@10.13.1", "@polkadot/api@^10.12.2":
   version "10.13.1"
   resolved "https://registry.yarnpkg.com/@polkadot/api/-/api-10.13.1.tgz#47586c070d3fe13a0acc93a8aa9c3a53791284fb"
   integrity sha512-YrKWR4TQR5CDyGkF0mloEUo7OsUA+bdtENpJGOtNavzOQUDEbxFE0PVzokzZfVfHhHX2CojPVmtzmmLxztyJkg==
@@ -395,7 +435,7 @@
     "@substrate/ss58-registry" "^1.44.0"
     tslib "^2.6.2"
 
-"@polkadot/rpc-augment@10.13.1", "@polkadot/rpc-augment@^10.11.2":
+"@polkadot/rpc-augment@10.13.1", "@polkadot/rpc-augment@^10.12.2":
   version "10.13.1"
   resolved "https://registry.yarnpkg.com/@polkadot/rpc-augment/-/rpc-augment-10.13.1.tgz#83317b46c5ab86104cca2bdc336199db0c25b798"
   integrity sha512-iLsWUW4Jcx3DOdVrSHtN0biwxlHuTs4QN2hjJV0gd0jo7W08SXhWabZIf9mDmvUJIbR7Vk+9amzvegjRyIf5+A==
@@ -406,7 +446,7 @@
     "@polkadot/util" "^12.6.2"
     tslib "^2.6.2"
 
-"@polkadot/rpc-core@10.13.1", "@polkadot/rpc-core@^10.11.2":
+"@polkadot/rpc-core@10.13.1", "@polkadot/rpc-core@^10.12.2":
   version "10.13.1"
   resolved "https://registry.yarnpkg.com/@polkadot/rpc-core/-/rpc-core-10.13.1.tgz#a7ea9db8997b68aa6724f28ba76125a73e925575"
   integrity sha512-eoejSHa+/tzHm0vwic62/aptTGbph8vaBpbvLIK7gd00+rT813ROz5ckB1CqQBFB23nHRLuzzX/toY8ID3xrKw==
@@ -418,7 +458,7 @@
     rxjs "^7.8.1"
     tslib "^2.6.2"
 
-"@polkadot/rpc-provider@10.13.1", "@polkadot/rpc-provider@^10.11.2":
+"@polkadot/rpc-provider@10.13.1", "@polkadot/rpc-provider@^10.12.2":
   version "10.13.1"
   resolved "https://registry.yarnpkg.com/@polkadot/rpc-provider/-/rpc-provider-10.13.1.tgz#7e17f7be7d9a104b797d8f5aa8f1ed69f800f841"
   integrity sha512-oJ7tatVXYJ0L7NpNiGd69D558HG5y5ZDmH2Bp9Dd4kFTQIiV8A39SlWwWUPCjSsen9lqSvvprNLnG/VHTpenbw==
@@ -448,7 +488,7 @@
     "@polkadot/util" "^12.6.2"
     tslib "^2.6.2"
 
-"@polkadot/types-codec@10.13.1", "@polkadot/types-codec@^10.11.2":
+"@polkadot/types-codec@10.13.1", "@polkadot/types-codec@^10.12.2":
   version "10.13.1"
   resolved "https://registry.yarnpkg.com/@polkadot/types-codec/-/types-codec-10.13.1.tgz#f70cd617160b467685ef3ce5195a04142255ba7b"
   integrity sha512-AiQ2Vv2lbZVxEdRCN8XSERiWlOWa2cTDLnpAId78EnCtx4HLKYQSd+Jk9Y4BgO35R79mchK4iG+w6gZ+ukG2bg==
@@ -486,7 +526,7 @@
     "@polkadot/util" "^12.6.2"
     tslib "^2.6.2"
 
-"@polkadot/types@10.13.1", "@polkadot/types@^10.11.2":
+"@polkadot/types@10.13.1", "@polkadot/types@^10.12.2":
   version "10.13.1"
   resolved "https://registry.yarnpkg.com/@polkadot/types/-/types-10.13.1.tgz#979d652dc11af9cb8b32e7a55839e9762532755d"
   integrity sha512-Hfvg1ZgJlYyzGSAVrDIpp3vullgxrjOlh/CSThd/PI4TTN1qHoPSFm2hs77k3mKkOzg+LrWsLE0P/LP2XddYcw==
@@ -2038,7 +2078,16 @@ statuses@2.0.1:
   resolved "https://registry.yarnpkg.com/statuses/-/statuses-2.0.1.tgz#55cb000ccf1d48728bd23c685a063998cf1a1b63"
   integrity sha512-RwNA9Z/7PrK06rYLIzFMlaF+l73iwpzsqRIFgbMLbTcLD6cOao82TaWefPXQvB2fOC4AjuYSEndS7N/mTCbkdQ==
 
-"string-width-cjs@npm:string-width@^4.2.0", string-width@^4.1.0, string-width@^4.2.0, string-width@^4.2.3:
+"string-width-cjs@npm:string-width@^4.2.0":
+  version "4.2.3"
+  resolved "https://registry.yarnpkg.com/string-width/-/string-width-4.2.3.tgz#269c7117d27b05ad2e536830a8ec895ef9c6d010"
+  integrity sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==
+  dependencies:
+    emoji-regex "^8.0.0"
+    is-fullwidth-code-point "^3.0.0"
+    strip-ansi "^6.0.1"
+
+string-width@^4.1.0, string-width@^4.2.0, string-width@^4.2.3:
   version "4.2.3"
   resolved "https://registry.yarnpkg.com/string-width/-/string-width-4.2.3.tgz#269c7117d27b05ad2e536830a8ec895ef9c6d010"
   integrity sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==
@@ -2056,7 +2105,14 @@ string-width@^5.0.1, string-width@^5.1.2:
     emoji-regex "^9.2.2"
     strip-ansi "^7.0.1"
 
-"strip-ansi-cjs@npm:strip-ansi@^6.0.1", strip-ansi@^6.0.0, strip-ansi@^6.0.1:
+"strip-ansi-cjs@npm:strip-ansi@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/strip-ansi/-/strip-ansi-6.0.1.tgz#9e26c63d30f53443e9489495b2105d37b67a85d9"
+  integrity sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==
+  dependencies:
+    ansi-regex "^5.0.1"
+
+strip-ansi@^6.0.0, strip-ansi@^6.0.1:
   version "6.0.1"
   resolved "https://registry.yarnpkg.com/strip-ansi/-/strip-ansi-6.0.1.tgz#9e26c63d30f53443e9489495b2105d37b67a85d9"
   integrity sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==
@@ -2255,7 +2311,16 @@ which@^2.0.1:
   dependencies:
     isexe "^2.0.0"
 
-"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0", wrap-ansi@^7.0.0:
+"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0":
+  version "7.0.0"
+  resolved "https://registry.yarnpkg.com/wrap-ansi/-/wrap-ansi-7.0.0.tgz#67e145cff510a6a6984bdf1152911d69d2eb9e43"
+  integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
+  dependencies:
+    ansi-styles "^4.0.0"
+    string-width "^4.1.0"
+    strip-ansi "^6.0.0"
+
+wrap-ansi@^7.0.0:
   version "7.0.0"
   resolved "https://registry.yarnpkg.com/wrap-ansi/-/wrap-ansi-7.0.0.tgz#67e145cff510a6a6984bdf1152911d69d2eb9e43"
   integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
