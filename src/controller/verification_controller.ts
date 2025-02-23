@@ -1,10 +1,14 @@
 import express from 'express';
 import fetch from 'node-fetch';
 import xml2js from 'xml2js';
-import { generateVC, authorIdentity, fetchDid } from "../init";
 import { v4 as uuidv4 } from 'uuid';
 import * as Cord from '@cord.network/sdk';
-import { base58Decode } from '@polkadot/util-crypto';
+
+const {
+    CORD_WSS_URL,
+    CHAIN_SPACE_ID,
+  } = process.env;
+import crypto from 'crypto';
 
 import { makeStatementsJsonLD, calculateVCHash, networkConnection } from '../utils/utils';
 import {
@@ -16,8 +20,9 @@ import {
     CordSDRProof2024,
     CordProof2024,
     Warning,
-    CustomError
+    CustomError,
 } from '../types';
+import { MulterRequest } from '../type';
 
 export function verifyDisclosedAttributes(
     content: IContents,
@@ -279,6 +284,51 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
         })
     }
 
+}
+
+
+export async function verifyDocument(
+    req: MulterRequest,
+    res: express.Response
+  ) {
+
+
+    if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+    try {
+        const hashFn = crypto.createHash("sha256");
+        hashFn.update(req.file.buffer);
+        const digest = `0x${hashFn.digest("hex")}`;
+ 
+      
+        if(CHAIN_SPACE_ID){
+            Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
+            await Cord.connect(CORD_WSS_URL ?? "ws://localhost:9944");
+            const statement = await Cord.Statement.isStatementStored(digest as `0x${string}`,CHAIN_SPACE_ID);
+            Cord.disconnect();
+            if(statement){
+                return res
+                .status(200)
+                .json({ msg:'Successfully anchored' });
+            }else{
+                return res
+                .status(400)
+                .json({ err: "Not anchord on chain" });
+            }
+        }else{
+            return res
+            .status(400)
+            .json({ err: "Chain space id did not found" });
+        }
+     
+
+
+    } catch (error: any) {
+      res.status(400).json({
+        err: error.message ? error.message : error,
+      });
+    }
 }
 
 export async function challengeGenerate(req: express.Request, res: express.Response) {

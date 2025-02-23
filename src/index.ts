@@ -4,8 +4,9 @@ import os from 'node:os';
 import bodyParser from "body-parser";
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
+import multer from "multer";
 
-import {verifyPresentation,verifyVC,challengeGenerate} from './controller/verification_controller';
+import {verifyPresentation,verifyVC,challengeGenerate, verifyDocument} from './controller/verification_controller';
 import { createConnection } from "typeorm";
 import { dbConfig } from "./dbconfig";
 import cors from 'cors';
@@ -90,6 +91,10 @@ if (cluster.isMaster) {
   });
 } else {
 const verificationRouter = express.Router({ mergeParams: true });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024 }, // 3MB limit
+});
 
 
 verificationRouter.post('/credentials/verify', async (req:any, res:any) => {
@@ -103,6 +108,10 @@ verificationRouter.post('/challenges', async (req:any, res:any) => {
   return await challengeGenerate(req, res);
 })
 
+verificationRouter.post('/document/verify', upload.single("file"), async (req, res) => {
+  return await verifyDocument(req, res);
+});
+
 
 const openApiDocumentation = JSON.parse(
   fs.readFileSync('./apis.json').toString()
@@ -110,6 +119,14 @@ const openApiDocumentation = JSON.parse(
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
 app.use('', verificationRouter);
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({ err: "❌ File size exceeds 3MB limit!" });
+    }
+  }
+  next(err);
+});
 
 
 

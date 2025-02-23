@@ -1,4 +1,4 @@
-FROM node:18-slim as prod
+FROM node:20.11.1
 
 #ENV NODE_ENV=production
 

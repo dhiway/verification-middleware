@@ -1,5 +1,11 @@
 [
     {
+        "network":"Weavenet",
+        "networkWss":"wss://weave.testnet.cord.network",
+        "genesisHash": "0x4070775f6d19183e73d0a942377b469f458ef767bae39c106b7248aec0053218",
+        "anchorUri": "0x7dec09818346e4ce15fba110fc5855445a9a20ff163b408d98fcf42ae5759a89//1"
+    },
+    {
         "network":"Proteanx",
         "networkWss":"wss://network.proteanx.io",
         "genesisHash": "0x79b1aebf4af404cda6f4ad6214ec4e7bab53da22631d0175020af1f724bd3691",
