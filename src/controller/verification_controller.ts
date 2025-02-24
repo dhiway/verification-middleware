@@ -243,7 +243,7 @@ export async function verifyVCJson(vc: any): Promise<{error :[]| any,checks:[] |
 
 export async function verifyVC(req: express.Request, res: express.Response) {
     const vcJson = req?.body
-    if (vcJson.type[0] !== "VerifiableCredential")
+    if (vcJson?.type[0] !== "VerifiableCredential")
         return res.status(400).json({ error : "invalid input! Not a valid Verifiable Credential"})
     try {
         const verificationResponse = await verifyVCJson(vcJson)

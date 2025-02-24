@@ -93,7 +93,7 @@ if (cluster.isMaster) {
 const verificationRouter = express.Router({ mergeParams: true });
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 3 * 1024 * 1024 }, // 3MB limit
+  limits: { fileSize: 1024 * 1024 * 1024 } // 3MB limit
 });
 
 
@@ -119,14 +119,6 @@ const openApiDocumentation = JSON.parse(
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
 app.use('', verificationRouter);
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  if (err instanceof multer.MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ err: "❌ File size exceeds 3MB limit!" });
-    }
-  }
-  next(err);
-});
 
 
 
