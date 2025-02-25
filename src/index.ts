@@ -4,7 +4,6 @@ import os from 'node:os';
 import bodyParser from "body-parser";
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
-import multer from "multer";
 
 import {verifyPresentation,verifyVC,challengeGenerate, verifyDocument} from './controller/verification_controller';
 import { createConnection } from "typeorm";
@@ -91,10 +90,6 @@ if (cluster.isMaster) {
   });
 } else {
 const verificationRouter = express.Router({ mergeParams: true });
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 1024 * 1024 * 1024 } // 3MB limit
-});
 
 
 verificationRouter.post('/credentials/verify', async (req:any, res:any) => {
@@ -108,7 +103,7 @@ verificationRouter.post('/challenges', async (req:any, res:any) => {
   return await challengeGenerate(req, res);
 })
 
-verificationRouter.post('/document/verify', upload.single("file"), async (req, res) => {
+verificationRouter.post('/document/verify', async (req, res) => {
   return await verifyDocument(req, res);
 });
 
