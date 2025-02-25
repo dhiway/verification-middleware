@@ -8,8 +8,6 @@ const {
     CORD_WSS_URL,
     CHAIN_SPACE_ID,
   } = process.env;
-import crypto from 'crypto';
-
 import { makeStatementsJsonLD, calculateVCHash, networkConnection } from '../utils/utils';
 import {
     VerifiableCredential,
@@ -22,7 +20,6 @@ import {
     Warning,
     CustomError,
 } from '../types';
-import { MulterRequest } from '../type';
 
 export function verifyDisclosedAttributes(
     content: IContents,
@@ -288,50 +285,60 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
 
 
 export async function verifyDocument(
-  req: MulterRequest,
+  req: express.Request,
   res: express.Response
 ) {
-  if (!req.file) {
-    return res.status(400).json({ error: "No file uploaded" });
+  const fileHash = req?.body.filehash;
+  if (!fileHash) {
+    return res.status(400).json({ err: "No file uploaded" });
   }
   try {
-    const hashFn = crypto.createHash("sha256");
-    hashFn.update(req.file.buffer);
-    const digest = `0x${hashFn.digest("hex")}`;
-
-    if (CHAIN_SPACE_ID) {
+    if (CHAIN_SPACE_ID && fileHash) {
       Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
       await Cord.connect(CORD_WSS_URL ?? "ws://localhost:9944");
       const Verified = await Cord.Statement.isStatementStored(
-        digest as `0x${string}`,
+        fileHash as `0x${string}`,
         CHAIN_SPACE_ID
       );
       const api = Cord.ConfigService.get("api");
       if (Verified) {
         const space = Cord.Identifier.uriToIdentifier(CHAIN_SPACE_ID);
         const statementdetials = await api.query.statement.identifierLookup(
-          digest as `0x${string}`,
+          fileHash as `0x${string}`,
           space
         );
         const identifier = statementdetials.toHuman();
-        const encodedIdentifierDetails = await api.query.identifier.identifiers(identifier as string,"Statement");
-        const blockjson = JSON.parse(encodedIdentifierDetails.toString());
-    
-        if (statementdetials) {
-          console.log(statementdetials?.createdAtHash?.toString());
-          Cord.disconnect();
-          return res
-            .status(200)
-            .json({
+        const digest = fileHash.replace(/^0x/, "");
+        const statementId = `stmt:cord:${identifier}:${digest}`;
+        const statementStatus =
+          await Cord.Statement.fetchStatementDetailsfromChain(
+            statementId as `stmt:cord:${string}`
+          );
+        if (statementStatus?.revoked) {
+          return res.status(200).json({
+            result: { revoke: true },
+          });
+        } else {
+          const encodedIdentifierDetails =
+            await api.query.identifier.identifiers(
+              identifier as string,
+              "Statement"
+            );
+          const blockjson = JSON.parse(encodedIdentifierDetails.toString());
+
+          if (statementdetials) {
+            console.log(statementdetials?.createdAtHash?.toString());
+            Cord.disconnect();
+            return res.status(200).json({
               result: { blockHash: blockjson[0].location.height },
             });
+          }
         }
       } else {
         Cord.disconnect();
         return res.status(400).json({ err: "Not anchord on chain" });
       }
     } else {
-      Cord.disconnect();
       return res.status(400).json({ err: "Chain space id did not found" });
     }
   } catch (error: any) {
@@ -341,6 +348,9 @@ export async function verifyDocument(
   }
 }
 
-export async function challengeGenerate(req: express.Request, res: express.Response) {
-    console.log("reqdata", req.body)
+export async function challengeGenerate(
+  req: express.Request,
+  res: express.Response
+) {
+  console.log("reqdata", req.body);
 }
