@@ -307,19 +307,23 @@ export async function verifyDocument(
         CHAIN_SPACE_ID
       );
       const api = Cord.ConfigService.get("api");
-
       if (Verified) {
+        const space = Cord.Identifier.uriToIdentifier(CHAIN_SPACE_ID);
         const statementdetials = await api.query.statement.identifierLookup(
           digest as `0x${string}`,
-          CHAIN_SPACE_ID
+          space
         );
+        const identifier = statementdetials.toHuman();
+        const encodedIdentifierDetails = await api.query.identifier.identifiers(identifier as string,"Statement");
+        const blockjson = JSON.parse(encodedIdentifierDetails.toString());
+    
         if (statementdetials) {
           console.log(statementdetials?.createdAtHash?.toString());
           Cord.disconnect();
           return res
             .status(200)
             .json({
-              result: { blockHash: statementdetials.createdAtHash?.toString() },
+              result: { blockHash: blockjson[0].location.height },
             });
         }
       } else {
