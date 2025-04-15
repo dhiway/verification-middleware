@@ -134,3 +134,9 @@ export async function networkConnection(genesisHash: string) {
        throw "No a valid network found"
     }
 }
+
+export async function createHashfrmBuffer(Buffer: Buffer) {
+    const hashHex = await Cord.Utils.Crypto.hashStr(Buffer);
+    return hashHex;
+}
+

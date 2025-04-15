@@ -8,7 +8,7 @@ const {
     CORD_WSS_URL,
     CHAIN_SPACE_ID,
   } = process.env;
-import { makeStatementsJsonLD, calculateVCHash, networkConnection } from '../utils/utils';
+import { makeStatementsJsonLD, calculateVCHash, networkConnection, createHashfrmBuffer } from '../utils/utils';
 import {
     VerifiableCredential,
     VerifiablePresentation,
@@ -284,7 +284,7 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
 }
 
 
-export async function verifyDocument(
+export async function verifyHash(
   req: express.Request,
   res: express.Response
 ) {
@@ -348,9 +348,68 @@ export async function verifyDocument(
   }
 }
 
-export async function challengeGenerate(
+export async function verifyDocument(
   req: express.Request,
   res: express.Response
 ) {
-  console.log("reqdata", req.body);
+    const file = req.file;
+    if (!file) {
+        return res.status(404).json({   message: "File not uploaded",  "data": null   });
+    }
+    const fileHash = await createHashfrmBuffer(file.buffer)
+  try {
+    if (CHAIN_SPACE_ID && fileHash) {
+      Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
+      await Cord.connect(CORD_WSS_URL ?? "ws://localhost:9944");
+      const Verified = await Cord.Statement.isStatementStored(
+        fileHash as `0x${string}`,
+        CHAIN_SPACE_ID
+      );
+      const api = Cord.ConfigService.get("api");
+      console.log("Verified", Verified);
+      if (Verified) {
+        const space = Cord.Identifier.uriToIdentifier(CHAIN_SPACE_ID);
+        const statementdetials = await api.query.statement.identifierLookup(
+          fileHash as `0x${string}`,
+          space
+        );
+        const identifier = statementdetials.toHuman();
+        const digest = fileHash.replace(/^0x/, "");
+        const statementId = `stmt:cord:${identifier}:${digest}`;
+        const statementStatus =
+          await Cord.Statement.fetchStatementDetailsfromChain(
+            statementId as `stmt:cord:${string}`
+          );
+        if (statementStatus?.revoked) {
+          return res.status(200).json({
+            result: { revoke: true },
+          });
+        } else {
+          const encodedIdentifierDetails =
+            await api.query.identifier.identifiers(
+              identifier as string,
+              "Statement"
+            );
+          const blockjson = JSON.parse(encodedIdentifierDetails.toString());
+
+          if (statementdetials) {
+            Cord.disconnect();
+            return res.status(200).json({
+              result: { "message": "Blockhash retrieved successfully" ,data: {"blockHash":blockjson[0].location.height} },
+            });
+          }
+        }
+      }else{
+        Cord.disconnect();
+        return res.status(404).json({ message: "Not anchord on chain",  "data": null});
+      }
+    } else {
+      return res.status(500).json({ message: "An unexpected error occurred",  "data": null });
+    }
+  } catch (error: any) {
+    res.status(400).json({
+      "message":error.message ? error.message : error,
+      data: null
+    });
+  }
 }
