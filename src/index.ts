@@ -26,10 +26,7 @@ const uploadMemory = multer({
 
 const allowedOrigins = [
   'http://localhost:3000',
-  'http://localhost:5001',
-  'http://127.0.0.1:5500',
   'http://localhost:5500',
-  'http://localhost:5108',
   'https://studio.dhiway.com',
   'https://markdemo.dhiway.com',
   'https://studiodemo.dhiway.com',
