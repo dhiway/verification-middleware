@@ -4,8 +4,9 @@ import os from 'node:os';
 import bodyParser from "body-parser";
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
+import multer from 'multer';
 
-import {verifyPresentation,verifyVC,challengeGenerate, verifyDocument} from './controller/verification_controller';
+import {verifyPresentation,verifyVC, verifyDocument, verifyHash} from './controller/verification_controller';
 import { createConnection } from "typeorm";
 import { dbConfig } from "./dbconfig";
 import cors from 'cors';
@@ -17,9 +18,17 @@ const numCPUs = os.cpus().length;
 app.use(bodyParser.json({ limit: "5mb" }));
 app.use(express.json());
 
+const storageMemory = multer.memoryStorage(); // Store files in memory
+const uploadMemory = multer({ 
+  storage: storageMemory,
+  limits: { fileSize: 5 * 1024 * 1024 } // Limit file size to 5 MB
+});
+
 const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:5001',
+  'http://127.0.0.1:5500',
+  'http://localhost:5500',
   'http://localhost:5108',
   'https://studio.dhiway.com',
   'https://markdemo.dhiway.com',
@@ -99,14 +108,13 @@ verificationRouter.post('/presentations/verify', async (req:any, res:any) => {
   return await verifyPresentation(req, res);
 })
 
-verificationRouter.post('/challenges', async (req:any, res:any) => {
-  return await challengeGenerate(req, res);
-})
-
 verificationRouter.post('/document/verify', async (req, res) => {
-  return await verifyDocument(req, res);
+  return await verifyHash(req, res);
 });
 
+verificationRouter.post('/document/verify-doc', uploadMemory.single('file'),async (req, res) => {
+  return await verifyDocument(req, res);
+});
 
 const openApiDocumentation = JSON.parse(
   fs.readFileSync('./apis.json').toString()
