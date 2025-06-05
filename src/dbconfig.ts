@@ -1,4 +1,4 @@
-import { ConnectionOptions } from 'typeorm';
+import { DataSource, DataSourceOptions } from 'typeorm';
 
 const {
     TYPEORM_HOST,
@@ -15,7 +15,8 @@ const {
     TYPEORM_MIGRATIONS_DIR,
     TYPEORM_SUBSCRIBERS_DIR,
 } = process.env;
-export const dbConfig: ConnectionOptions = {
+
+const dbConfig = {
     type: 'postgres',
     host: TYPEORM_HOST,
     port: parseInt(TYPEORM_PORT as string),
@@ -27,9 +28,11 @@ export const dbConfig: ConnectionOptions = {
     entities: [TYPEORM_ENTITIES as string],
     migrations: [TYPEORM_MIGRATIONS as string],
     subscribers: [TYPEORM_SUBSCRIBERS as string],
-    // cli: {
-    //     entitiesDir: TYPEORM_ENTITIES_DIR as string,
-    //     migrationsDir: TYPEORM_MIGRATIONS_DIR as string,
-    //     subscribersDir: TYPEORM_SUBSCRIBERS_DIR as string,
-    // },
+    cli: {
+        entitiesDir: TYPEORM_ENTITIES_DIR as string,
+        migrationsDir: TYPEORM_MIGRATIONS_DIR as string,
+        subscribersDir: TYPEORM_SUBSCRIBERS_DIR as string,
+    },
 };
+
+export const dataSource = new DataSource(dbConfig as DataSourceOptions);
