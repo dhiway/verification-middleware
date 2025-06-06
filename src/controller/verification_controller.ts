@@ -3,6 +3,7 @@ import fetch from 'node-fetch';
 import xml2js from 'xml2js';
 import { v4 as uuidv4 } from 'uuid';
 import * as Cord from '@cord.network/sdk';
+import tokens from "../orgs.json"; 
 
 const {
     CORD_WSS_URL,
@@ -20,6 +21,7 @@ import {
     Warning,
     CustomError,
 } from '../types';
+import { logCredentialAccess } from '../utils/logcredential';
 
 export function verifyDisclosedAttributes(
     content: IContents,
@@ -239,17 +241,28 @@ export async function verifyVCJson(vc: any): Promise<{error :[]| any,checks:[] |
 }
 
 export async function verifyVC(req: express.Request, res: express.Response) {
-    const vcJson = req?.body
-    if (vcJson?.type[0] !== "VerifiableCredential")
-        return res.status(400).json({ error : "invalid input! Not a valid Verifiable Credential"})
-    try {
-        const verificationResponse = await verifyVCJson(vcJson)
-        return res.status(200).json(verificationResponse)
+    const vcJson = req?.body;
+
+    if (vcJson?.type?.[0] !== "VerifiableCredential") {
+        return res.status(400).json({ error: "Invalid input! Not a valid Verifiable Credential" });
     }
-    catch (error: any) {
-        res.status(400).json({
-            error : error.message ||  "An error occurred while verifying the credential"
-        })
+
+    const vcId = vcJson.id;
+
+    try {
+        const verificationResponse = await verifyVCJson(vcJson);
+
+        // Get orgid and orgname from request (attached by middleware)
+        const orgId = (req as any).orgid;
+        const orgName = (req as any).orgname;
+
+        await logCredentialAccess(vcId, orgId, orgName);
+
+        return res.status(200).json(verificationResponse);
+    } catch (error: any) {
+        return res.status(400).json({
+            error: error.message || "An error occurred while verifying the credential"
+        });
     }
 }
 
@@ -260,6 +273,7 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
     const checksarray:any = [];
     if (vpJson.type[0] !== "VerifiablePresentation")
         return res.status(400).json({ payload: "Not a valid Verifiable Presentation" })
+    const vpId = vpJson.id;
     let vcs = vpJson.VerifiableCredential;
     try {
         for (let i = 0; i < vcs.length; i++) {
@@ -273,6 +287,10 @@ export async function verifyPresentation(req: express.Request, res: express.Resp
             }
             checksarray.push(verifyVcJson.checks);
         }
+        const orgId = (req as any).orgid;
+        const orgName = (req as any).orgname;
+
+        await logCredentialAccess(vpId, orgId, orgName);
         return res.status(200).json({error:errorarray,warning:warningarray,checks:checksarray,presentation:vpJson})
     }
     catch (error: any) {

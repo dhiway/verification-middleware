@@ -104,7 +104,7 @@ const verificationRouter = express.Router({ mergeParams: true });
 verificationRouter.post('/credentials/verify', verifyTokenMiddleware, async (req:any, res:any) => {
   return await verifyVC(req, res);
 })
-verificationRouter.post('/presentations/verify', async (req:any, res:any) => {
+verificationRouter.post('/presentations/verify',verifyTokenMiddleware, async (req:any, res:any) => {
   return await verifyPresentation(req, res);
 })
 
@@ -116,11 +116,6 @@ verificationRouter.post('/document/verify-doc', uploadMemory.single('file'),asyn
   return await verifyDocument(req, res);
 });
 
-const openApiDocumentation = JSON.parse(
-  fs.readFileSync('./apis.json').toString()
-);
-
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
 app.use('', verificationRouter);
 
 

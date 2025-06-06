@@ -28,6 +28,9 @@ export class Logs {
     @Column({ default: null, nullable: true })
     orgname?: string;
 
+    @Column({ default: null, nullable: true })
+    vcid?: string;
+
     @CreateDateColumn({ name: 'created_at' })
     createdAt?: Date;
 

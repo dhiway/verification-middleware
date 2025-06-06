@@ -17,22 +17,10 @@ export async function verifyTokenMiddleware(req: Request, res: Response, next: N
         return res.status(403).json({ error: "Unauthorized token" });
     }
 
-    try {
-        const credRepo = dataSource.getRepository(Logs);
-
-        const logEntry = new Logs();
-        logEntry.orgid = matchedOrg.orgid;
-       logEntry.orgname = matchedOrg.orgname;
-       const data=  await credRepo.save(logEntry);
-       console.log("heresavingdata",data);
-    } catch (err) {
-        console.error("Failed to log credential access:", err);
-        // You may choose to fail silently or reject the request here
-    }
-
 
     // Attach org info to the request object
     (req as any).orgname = matchedOrg.orgname;
+    (req as any).orgid = matchedOrg.orgid;
 
     next();
 }
