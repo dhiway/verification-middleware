@@ -8,9 +8,10 @@ import multer from 'multer';
 
 import {verifyPresentation,verifyVC, verifyDocument, verifyHash} from './controller/verification_controller';
 import { createConnection } from "typeorm";
-import { dbConfig } from "./dbconfig";
+import { dataSource } from "./dbconfig";
 import cors from 'cors';
 import { initCord } from "./init";
+import { verifyTokenMiddleware } from "./middleware/verifytoken.middleware";
 
 const app = express();
 export const { PORT } = process.env;
@@ -30,10 +31,12 @@ const allowedOrigins = [
   'https://studio.dhiway.com',
   'https://markdemo.dhiway.com',
   'https://studiodemo.dhiway.com',
+  'https://editor.swagger.io'
 ];
 
 
 const allowedDomains = [
+  'swagger.io',
   'localhost',
   'dhiway.com',
   'dway.io',
@@ -98,10 +101,10 @@ if (cluster.isMaster) {
 const verificationRouter = express.Router({ mergeParams: true });
 
 
-verificationRouter.post('/credentials/verify', async (req:any, res:any) => {
+verificationRouter.post('/credentials/verify', verifyTokenMiddleware, async (req:any, res:any) => {
   return await verifyVC(req, res);
 })
-verificationRouter.post('/presentations/verify', async (req:any, res:any) => {
+verificationRouter.post('/presentations/verify',verifyTokenMiddleware, async (req:any, res:any) => {
   return await verifyPresentation(req, res);
 })
 
@@ -113,18 +116,13 @@ verificationRouter.post('/document/verify-doc', uploadMemory.single('file'),asyn
   return await verifyDocument(req, res);
 });
 
-const openApiDocumentation = JSON.parse(
-  fs.readFileSync('./apis.json').toString()
-);
-
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
 app.use('', verificationRouter);
 
 
 
 async function main() {
   try {
-    await createConnection(dbConfig);
+     await dataSource.initialize();
     // initCord(null)
   } catch (error) {
     console.log("error: ", error);
