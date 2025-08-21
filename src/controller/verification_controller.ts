@@ -188,56 +188,69 @@ export async function verifyProofElement(
 
 }
 
-export async function verifyVCJson(vc: any): Promise<{error :[]| any,checks:[] | any ,warnings:[]|any,credential:VerifiableCredential}> {
-    /* proof check */
-    const results: any = [];
-    const errorarray:any = [];
-    const warningarray:any = [];
+export async function verifyVCJson(vc: any): Promise<{
+    error: any[],
+    checks: any[],
+    warnings: any[],
+    credential: VerifiableCredential,
+    validUntil?: string,
+    isExpired: boolean
+}> {
+    const results: any[] = [];
+    const errorarray: any[] = [];
+    const warningarray: any[] = [];
     const proofs: any = vc.proof;
-    console.log("camdmsad", proofs)
-    let credHash
+    let credHash;
 
-    /*
     /* digest may change depending on if its SDR based VC or simple VC */
     for (let i = 0; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
-        if (obj.type === 'CordSDRProof2024') {
+        if (obj.type === "CordSDRProof2024") {
             credHash = calculateVCHash(vc, obj.hashes);
         }
     }
-    /* assumption is one is getting the vc with proof here */
-    // let identifier = vc.id;
 
+    /* proof checks */
     for (let i = 1; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
-        try{
-        const dataProof = await verifyProofElement(obj, credHash, vc);
-        results.push(dataProof)
-        }catch(error:unknown){
+        try {
+            const dataProof = await verifyProofElement(obj, credHash, vc);
+            results.push(dataProof);
+        } catch (error: unknown) {
             if (error instanceof Warning) {
-                // Handle warnings
-                warningarray.push({isValid:false,message:error.message,type:error.type});
+                warningarray.push({ isValid: false, message: error.message, type: error.type });
             } else if (error instanceof CustomError) {
-                // Handle regular errors
-                errorarray.push({isValid:false,message:error.message,type:error.type});
+                errorarray.push({ isValid: false, message: error.message, type: error.type });
             } else {
-                // Handle unknown errors
                 errorarray.push({
                     isValid: false,
                     message: String(error),
-                    type: 'UnknownError'
+                    type: "UnknownError"
                 });
             }
         }
     }
-    return {
-        error:errorarray,
-        warnings:warningarray,
-        checks: results,
-        credential: vc
+
+    /* ✅ Expiry check */
+    let isExpired = false;
+    if (vc.validUntil) {
+        const now = new Date();
+        const expiryDate = new Date(vc.validUntil);
+        if (expiryDate.getTime() < now.getTime()) {
+            isExpired = true;
+        }
     }
+
+    return {
+        error: errorarray,
+        warnings: warningarray,
+        checks: results,
+        credential: vc,
+        validUntil: vc.validUntil,
+        isExpired
+    };
 }
 
 export async function verifyVC(req: express.Request, res: express.Response) {
