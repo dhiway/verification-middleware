@@ -140,3 +140,32 @@ export async function createHashfrmBuffer(Buffer: Buffer) {
     return hashHex;
 }
 
+export async function getEntriesByTxHash(
+  api: Cord.ApiPromise,
+  tx_hash: string
+): Promise<{ registry_id: string; registry_entry_id: string | null }[]> {
+  try {
+    // Get all key-value pairs
+    const entries = await api.query.entry.hashToIdentifier.entries(tx_hash);
+
+    const matches = entries
+      .filter(([key]) => {
+        const [hash] = key.args; // first key is the tx hash
+        return hash.toHex() === tx_hash;
+      })
+      .map(([key, value]) => {
+        const [, registry_id] = key.args; // second key is registry_id
+        return {
+          registry_id: registry_id.toHuman() as string,
+          registry_entry_id: value.isNone ? null : value.unwrap().toHuman() as string,
+        };
+      });
+
+    return matches;
+  } catch (error: any) {
+    console.error(`❌ Error querying entries: ${error.message}`);
+    throw error;
+  }
+}
+
+
