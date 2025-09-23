@@ -27,14 +27,14 @@ services:
         ports:
             - ${VERIFICATION_PORT}:${VERIFICATION_PORT}
         depends_on:
-            - postgres30
+            - postgres22
         networks:
             - local7
         command: node dist/index.js
 
-    postgres30:
+    postgres22:
         image: postgres:14.5-alpine
-        container_name: postgres30
+        container_name: postgres22
         environment:
             POSTGRES_USER: ${STUDIO_TYPEORM_USERNAME}
             POSTGRES_PASSWORD: ${STUDIO_TYPEORM_PASSWORD}
@@ -44,13 +44,13 @@ services:
             - ${STUDIO_TYPEORM_PORT}:${TYPEORM_PORT}
         restart: always
         volumes:
-            - postgres-data30:/var/lib/postgresql/data
+            - postgres-data22:/container/path:/var/lib/postgresql/data
         networks:
             - local7
 
 volumes:
-    postgres-data30:
-        name: postgres-data30
+    postgres-data22:
+        name: postgres-data22
 
 networks:
     local7:
