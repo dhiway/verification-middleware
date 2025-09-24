@@ -24,6 +24,8 @@ export interface ED25519Proof extends VCProofType {
 export interface CordProof2025 extends VCProofType, Cord.IStatementEntry {
   identifier: string; //Cord.StatementUri
   genesisHash: string;
+  registryId: string;
+  tx_hash: string;
 }
 
 export interface CordSDRProof2025 extends VCProofType {
