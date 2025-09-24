@@ -1,5 +1,5 @@
 import * as Cord from "@cord.network/sdk";
-const { CORD_WSS_URL, AUTHOR_URI, CHAIN_SPACE_ID, MNEMONIC, CHAIN_SPACE_AUTH } =
+const { CORD_WSS_URL, AUTHOR_URI } =
   process.env;
 
 export let authorIdentity: any = undefined;

@@ -7,9 +7,13 @@
     },
     {
         "network":"Weavenet",
-        "networkWss":"wss://weave.testnet.cord.network",
-        "genesisHash": "0x4070775f6d19183e73d0a942377b469f458ef767bae39c106b7248aec0053218",
-        "anchorUri": "0x7dec09818346e4ce15fba110fc5855445a9a20ff163b408d98fcf42ae5759a89//1"
+        "networkWss":"wss://weave1.testnet.cord.network",
+        "genesisHash": "0xc03c1ef5924e216c12893e8ecbe556692e5300be5cddba913e05d17e885c7d1d",
+    },
+    {
+        "network":"Weavenet1",
+        "networkWss":"wss://weave.testnet-1.cord.network",
+        "genesisHash": "0x238856cf64695114b0f4933b45507e649dc89980935ba96614e34eda6076f44c",
     },
     {
         "network":"Proteanx",
@@ -18,3 +22,4 @@
         "anchorUri": "0xbfc8388115c7ab7ba06bbfff3ba76bd2601b13a0d08d5e6046b31c78cca4f431//1"
     }
 ]
+

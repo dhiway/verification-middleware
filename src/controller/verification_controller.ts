@@ -81,6 +81,10 @@ export function verifyDisclosedAttributes(
   }
 }
 
+function beforeHash(str: any) {
+    return (typeof str === 'string' ? (str.match(/^[^#]*/)[0]) : '');
+}
+
 export async function verifyProofElement(
   proof: VCProof,
   credHash: string | Cord.HexString | undefined,
@@ -95,19 +99,18 @@ export async function verifyProofElement(
     await networkConnection(proof.genesisHash);
     /* verify the proof */
     let obj = proof as unknown as CordProof2025;
-
-    if (obj.digest !== credHash) {
+    const api = Cord.ConfigService.get('api');
+    let digest = obj.digest ?? obj.tx_hash;
+    if (digest !== credHash) {
       throw new CustomError("credential Digest mismatch", "CordProof2025");
     }
-    if (obj.elementUri !== `${obj.identifier}:${credHash.replace("0x", "")}`) {
-      throw new CustomError("elementUri mismatch", "CordProof2024");
-    }
     try {
-      cordProof2025Result = await Cord.Entry.verifyAgainstInputProperties(
-        obj.elementUri,
-        obj.digest,
-        obj.creatorUri
-      );
+      /* we need to convert the digest to doken first */
+      const doken = await api.query.entry.hashToIdentifier(digest, proof.registryId);
+      if (doken.toHuman()) {
+          /* VC is valid, and present, now check the status */
+          cordProof2025Result = await api.query.entry.registryEntries(doken.toHuman());
+      }
     } catch {
       throw new CustomError(
         "Failed to verifyAgainstProperties",
@@ -118,43 +121,57 @@ export async function verifyProofElement(
       throw new CustomError("Failed to verify CordProof2025", "CordProof2025");
     }
     return (cordProof2025Result = {
-      ...cordProof2025Result,
+      ...cordProof2025Result.toHuman(),
+      isValid: true,
       type: "CordProof2025",
     });
   }
-  // if (proof.type === 'Ed25519Signature2020') {
-  //     // if (!proof.genesisHash) throw new CustomError('No genesis hash found', 'Ed25519Signature2020');
-  //     // await networkConnection(proof.genesisHash);
-  //     let obj = proof as unknown as ED25519Proof;
-  //     let signature: any = obj.proofValue;
-  //     /* this 'z' is from digitalbazaar/ed25519signature2020 project */
-  //     /* TODO: use the above package to verify the proof */
-  //     if (signature && signature[0] !== 'z') {
-  //         throw new CustomError('proofValue not formated properly. Please refer to the standard','Ed25519Signature2020');
-  //     }
-  //     let str = signature.substr(1, signature.length);
-  //     /* lets convert it to uint8array, and send to verification */
-  //     let message = obj.challenge ?? credHash;
-  //     if (!message)
-  //         throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
-  //     try{
-  //     ed25519Signature2020 = await Cord.Did.verifyDidSignature({
-  //         message,
-  //         signature: base58Decode(str),
-  //         keyUri: obj.verificationMethod as unknown as Cord.DidResourceUri,
-  //     });
-  //     }catch(e){
-  //         throw new CustomError('Verify Didsignature Error', 'Ed25519Signature2020');
-  //     }
-  //     ed25519Signature2020 = {
-  //         isValid: true,
-  //         message: "Signature provided are valid",
-  //         type: "Ed25519Signature2020"
-  //     }
-  //     return ed25519Signature2020
-  //     /* all is good, no throw */
-  // }
-  if (proof.type === "CordSDRProof2025") {
+  if (proof.type === 'Ed25519Signature2020') {
+       let obj = proof as unknown as ED25519Proof;
+       let signature: any = obj.proofValue;
+       /* this 'z' is from digitalbazaar/ed25519signature2020 project */
+       /* TODO: use the above package to verify the proof */
+       if (signature && signature[0] !== 'z') {
+           throw new CustomError('proofValue not formated properly. Please refer to the standard','Ed25519Signature2020');
+       }
+       let str = signature.substr(1, signature.length);
+       /* lets convert it to uint8array, and send to verification */
+       let message = obj.challenge ?? credHash;
+       if (!message)
+           throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
+          if (obj.verificationMethod) {
+            let profileId = obj.verificationMethod.replace('did:cord:', '');
+	    if (obj.verificationMethod.includes('did:web')) {
+                let did = obj.verificationMethod.replace('did:web:did.myn.social:', '');
+		profileId = beforeHash(profileId);
+	    }
+            let profileMetadata;
+
+            try {
+                profileMetadata = await Cord.Utils.DidResolver.queryProfiles(profileId.toString(), api);
+
+                if (!profileMetadata?.latestKey) {
+                    throw new Error(`Profile's latestKey is missing for profileId: ${profileId}`);
+                }
+            } catch (error) {
+                throw new Error(`Failed to query profile ${profileId}: ${error instanceof Error ? error.message : String(error)}`);
+            }
+
+            try {
+                Cord.Utils.Crypto.verify(message, base58Decode(str), profileMetadata.latestKey);
+            } catch (error) {
+                throw new Error(`Failed to verify signature for Profile did:cord:${profileId} ${error instanceof Error ? error.message : String(error)}`);
+            }
+        }
+       ed25519Signature2020 = {
+           isValid: true,
+           message: "Signature provided are valid",
+           type: "Ed25519Signature2020"
+       }
+       return ed25519Signature2020
+       /* all is good, no throw */
+   }
+   if (proof.type === "CordSDRProof2025") {
     if (!proof.genesisHash)
       throw new CustomError("No genesis hash found", "CordSDRProof2025");
     try {
