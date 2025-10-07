@@ -229,21 +229,17 @@ export async function verifyVCJson(vc: any): Promise<{
     const errorarray: any = [];
     const warningarray: any = [];
     const proofs: any = vc.proof;
-    console.log("camdmsad", proofs);
-    let credHash;
     let genesisHash;
-    /*
-      /* digest may change depending on if its SDR based VC or simple VC */
+    /* digest may change depending on if its SDR based VC or simple VC */
+    const credHash = calculateVCHash(vc, undefined);
     for (let i = 0; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
-        if (obj.type === "CordSDRProof2025") {
-            credHash = calculateVCHash(vc, obj.hashes);
-        }
         if (obj.type === "CordProof2025") {
             genesisHash = obj.genesisHash;
         }
     }
+
     /* assumption is one is getting the vc with proof here */
     // let identifier = vc.id;
 
