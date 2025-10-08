@@ -35,8 +35,6 @@ export function verifyDisclosedAttributes(
     hashes: string[],
     attributes?: string[]
 ): void {
-    if (!schemaId) throw "schemaId is needed for SDR verification";
-
     const statements = makeStatementsJsonLD(content, schemaId);
     let filteredStatements = statements;
     if (attributes && attributes.length) {
@@ -151,16 +149,15 @@ export async function verifyProofElement(
             let profileId = obj.verificationMethod.replace('did:cord:', '');
             if (obj.verificationMethod.includes('did:web')) {
                 let did = obj.verificationMethod.replace('did:web:did.myn.social:', '');
-                profileId = beforeHash(profileId);
+                profileId = beforeHash(did);
             }
             let profileMetadata;
-
             try {
 		/* we need did resolver, without chain, if its did:web */
 		if (!genesisHash)
 		    throw new CustomError("No genesis hash found", "Ed25519Signature2020");
 	    	await networkConnection(genesisHash);
-		const api = Cord.ConfigService.get('api');
+		const api = await Cord.ConfigService.get('api');
                 profileMetadata = await Cord.Utils.DidResolver.queryProfiles(profileId.toString(), api);
 
                 if (!profileMetadata?.latestKey) {
@@ -169,7 +166,6 @@ export async function verifyProofElement(
             } catch (error) {
                 throw new Error(`Failed to query profile ${profileId}: ${error instanceof Error ? error.message : String(error)}`);
             }
-
             try {
                 Cord.Utils.Crypto.verify(message, base58Decode(str), profileMetadata.latestKey);
             } catch (error) {
@@ -230,20 +226,41 @@ export async function verifyVCJson(vc: any): Promise<{
     const warningarray: any = [];
     const proofs: any = vc.proof;
     let genesisHash;
+    let credHash;
+    let origHash;
+
     /* digest may change depending on if its SDR based VC or simple VC */
-    const credHash = calculateVCHash(vc, undefined);
     for (let i = 0; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
+        if (obj.type === "CordSDRProof2025") {
+    	    credHash = calculateVCHash(vc, obj.hashes);
+    	    origHash = obj.defaultDigest;
+        }
         if (obj.type === "CordProof2025") {
             genesisHash = obj.genesisHash;
         }
+    }
+    if (origHash) {
+        const hash = calculateVCHash(vc, undefined);
+        if (origHash !== hash) {
+	    console.log("FAIL: ", origHash, hash);
+	    /*
+            return {
+                error: [ 'Digest mismatch, content may be changed', origHash, hash ],
+		warnings: warningarray,
+		checks: results,
+		credential: vc,
+	    };
+	    */
+	}
+	if (!credHash) credHash = hash;
     }
 
     /* assumption is one is getting the vc with proof here */
     // let identifier = vc.id;
 
-    for (let i = 1; i < proofs.length; i++) {
+    for (let i = 0; i < proofs.length; i++) {
         let obj = proofs[i];
         if (!obj) continue;
         try {

@@ -105,9 +105,10 @@ if (cluster.isMaster) {
   const verificationRouter = express.Router({ mergeParams: true });
 
   // ToDo:
-  // verificationRouter.post('/credentials/verify', verifyTokenMiddleware, async (req:any, res:any) => {
-  //   return await verifyVC(req, res);
-  // })
+  //verificationRouter.post('/credentials/verify', verifyTokenMiddleware, async (req:any, res:any) => {
+  verificationRouter.post('/credentials/verify', async (req:any, res:any) => {
+     return await verifyVC(req, res);
+  })
   // verificationRouter.post('/presentations/verify',verifyTokenMiddleware, async (req:any, res:any) => {
   //   return await verifyPresentation(req, res);
   // })

@@ -6,52 +6,37 @@ services:
         container_name: verification
         environment:
             - PORT=${VERIFICATION_PORT}
-            - TYPEORM_HOST=${STUDIO_TYPEORM_HOST}
+            - TYPEORM_HOST=${TYPEORM_HOST}
             - TYPEORM_PORT=${TYPEORM_PORT}
-            - TYPEORM_USERNAME=${STUDIO_TYPEORM_USERNAME}
-            - TYPEORM_PASSWORD=${STUDIO_TYPEORM_PASSWORD}
-            - TYPEORM_DATABASE=${STUDIO_TYPEORM_DATABASE}
-            - TYPEORM_AUTO_SCHEMA_SYNC=${STUDIO_TYPEORM_AUTO_SCHEMA_SYNC}
-            - TYPEORM_ENTITIES=${STUDIO_TYPEORM_ENTITIES}
-            - TYPEORM_SUBSCRIBERS=${STUDIO_TYPEORM_SUBSCRIBERS}
-            - TYPEORM_MIGRATIONS=${STUDIO_TYPEORM_MIGRATIONS}
-            - TYPEORM_ENTITIES_DIR=${STUDIO_TYPEORM_ENTITIES_DIR}
-            - TYPEORM_MIGRATIONS_DIR=${STUDIO_TYPEORM_MIGRATIONS_DIR}
-            - TYPEORM_SUBSCRIBERS_DIR=${STUDIO_TYPEORM_SUBSCRIBERS_DIR}
-            - TYPEORM_LOGGING=${STUDIO_TYPEORM_LOGGING}
+            - TYPEORM_USERNAME=${TYPEORM_USERNAME}
+            - TYPEORM_PASSWORD=${TYPEORM_PASSWORD}
+            - TYPEORM_DATABASE=${TYPEORM_DATABASE}
+            - TYPEORM_AUTO_SCHEMA_SYNC=${TYPEORM_AUTO_SCHEMA_SYNC}
+            - TYPEORM_ENTITIES=${TYPEORM_ENTITIES}
+            - TYPEORM_SUBSCRIBERS=${TYPEORM_SUBSCRIBERS}
+            - TYPEORM_MIGRATIONS=${TYPEORM_MIGRATIONS}
+            - TYPEORM_ENTITIES_DIR=${TYPEORM_ENTITIES_DIR}
+            - TYPEORM_MIGRATIONS_DIR=${TYPEORM_MIGRATIONS_DIR}
+            - TYPEORM_SUBSCRIBERS_DIR=${TYPEORM_SUBSCRIBERS_DIR}
+            - TYPEORM_LOGGING=${TYPEORM_LOGGING}
             - CORD_WSS_URL=${CORD_WSS_URL}
-            - AUTHOR_URI=${AUTHOR_URI}
-            - MNEMONIC=${MNEMONIC}
-            - CHAIN_SPACE_ID=${CHAIN_SPACE_ID}
-            - CHAIN_SPACE_AUTH=${CHAIN_SPACE_AUTH}
         ports:
             - ${VERIFICATION_PORT}:${VERIFICATION_PORT}
         depends_on:
             - postgres22
-        networks:
-            - local7
         command: node dist/index.js
 
     postgres22:
-        image: postgres:14.5-alpine
+        image: postgres:18-alpine
         container_name: postgres22
         environment:
-            POSTGRES_USER: ${STUDIO_TYPEORM_USERNAME}
-            POSTGRES_PASSWORD: ${STUDIO_TYPEORM_PASSWORD}
-            POSTGRES_DB: ${STUDIO_TYPEORM_DATABASE}
-            PGDATA: /var/lib/postgresql/data/pgdata
-        ports:
-            - ${STUDIO_TYPEORM_PORT}:${TYPEORM_PORT}
+            POSTGRES_USER: ${TYPEORM_USERNAME}
+            POSTGRES_PASSWORD: ${TYPEORM_PASSWORD}
+            POSTGRES_DB: ${TYPEORM_DATABASE}
         restart: always
         volumes:
-            - postgres-data22:/container/path:/var/lib/postgresql/data
-        networks:
-            - local7
+            - postgres-data23:/var/lib/postgresql/data
 
 volumes:
-    postgres-data22:
-        name: postgres-data22
-
-networks:
-    local7:
-        name: local7
+    postgres-data23:
+        name: postgres-data23

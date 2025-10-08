@@ -42,7 +42,7 @@ export function calculateVCHash(
 
 function jsonLDcontents(
   contents: IContents,
-  schemaId: string
+  schemaId: string | undefined
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 
@@ -59,7 +59,7 @@ function jsonLDcontents(
 
 export function toJsonLD(
   contents: IContents,
-  schemaId: string
+  schemaId: string | undefined
 ): Record<string, unknown> {
   const credentialSubject = jsonLDcontents(contents, schemaId);
   return credentialSubject;
@@ -67,7 +67,7 @@ export function toJsonLD(
 
 export function makeStatementsJsonLD(
   contents: IContents,
-  schemaId: string
+  schemaId: string | undefined
 ): string[] {
   const normalized = jsonLDcontents(contents, schemaId);
   return Object.entries(normalized).map(([key, value]) =>
@@ -122,7 +122,6 @@ export async function networkConnection(genesisHash: string) {
   const filterNetwork = networksJson.filter((item) => {
     return item.genesisHash == genesisHash;
   });
-  console.log("filterNetwork", filterNetwork);
   if (filterNetwork.length > 0) {
     await initCord(filterNetwork[0]);
     return true;
