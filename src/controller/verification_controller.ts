@@ -235,6 +235,8 @@ export async function verifyVCJson(vc: any): Promise<{
         if (!obj) continue;
         if (obj.type === "CordSDRProof2025") {
     	    credHash = calculateVCHash(vc, obj.hashes);
+	    /* below is getting added into the CredSubject in this section in cord.js vc-export */
+	    delete vc.credentialSubject['@context'];
     	    origHash = obj.defaultDigest;
         }
         if (obj.type === "CordProof2025") {
@@ -245,14 +247,11 @@ export async function verifyVCJson(vc: any): Promise<{
         const hash = calculateVCHash(vc, undefined);
         if (origHash !== hash) {
 	    console.log("FAIL: ", origHash, hash);
-	    /*
-            return {
-                error: [ 'Digest mismatch, content may be changed', origHash, hash ],
-		warnings: warningarray,
-		checks: results,
-		credential: vc,
-	    };
-	    */
+            errorarray.push({
+                isValid: false,
+                message: 'Calcuated Hash is mismatch from the original Content, possible Tampering',
+                type: 'CordProof2025'
+            });
 	}
 	if (!credHash) credHash = hash;
     }
