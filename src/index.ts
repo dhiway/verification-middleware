@@ -108,9 +108,9 @@ if (cluster.isMaster) {
   verificationRouter.post('/credentials/verify', verifyTokenMiddleware, async (req:any, res:any) => {
      return await verifyVC(req, res);
   })
-  // verificationRouter.post('/presentations/verify',verifyTokenMiddleware, async (req:any, res:any) => {
-  //   return await verifyPresentation(req, res);
-  // })
+  verificationRouter.post('/presentations/verify', verifyTokenMiddleware, async (req:any, res:any) => {
+     return await verifyPresentation(req, res);
+  })
 
   verificationRouter.post("/document/verify", async (req, res) => {
     return await verifyHash(req, res);
@@ -118,7 +118,7 @@ if (cluster.isMaster) {
 
   verificationRouter.post(
     "/document/verify-doc",
-    uploadMemory.single("file"),
+    uploadMemory.single("file") as unknown as express.RequestHandler,
     async (req, res) => {
       return await verifyDocument(req, res);
     }

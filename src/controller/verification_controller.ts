@@ -214,7 +214,7 @@ export async function verifyProofElement(
     }
 }
 
-export async function verifyVCJson(vc: any): Promise<{
+export async function verifyVCJson(vc: any, isPresentation: boolean): Promise<{
     error: [] | any;
     checks: [] | any;
     warnings: [] | any;
@@ -245,7 +245,7 @@ export async function verifyVCJson(vc: any): Promise<{
     }
     if (origHash) {
         const hash = calculateVCHash(vc, undefined);
-        if (origHash !== hash) {
+        if (!isPresentation && (origHash !== hash)) {
 	    console.log("FAIL: ", origHash, hash);
             errorarray.push({
                 isValid: false,
@@ -310,7 +310,7 @@ export async function verifyVC(req: express.Request, res: express.Response) {
     const vcId = vcJson.id;
 
     try {
-        const verificationResponse = await verifyVCJson(vcJson);
+        const verificationResponse = await verifyVCJson(vcJson, false);
 
         // Get orgid and orgname from request (attached by middleware)
         const orgId = (req as any).orgid;
@@ -335,6 +335,12 @@ export async function verifyPresentation(
     const errorarray: any = [];
     const warningarray: any = [];
     const checksarray: any = [];
+    if (!vpJson) {
+        return res
+        .status(400)
+        .json({ payload: "No payload" });
+    }
+    
     if (vpJson.type[0] !== "VerifiablePresentation")
         return res
         .status(400)
@@ -344,7 +350,7 @@ export async function verifyPresentation(
     try {
         for (let i = 0; i < vcs.length; i++) {
             let vc = vcs[i];
-            const verifyVcJson = await verifyVCJson(vc);
+            const verifyVcJson = await verifyVCJson(vc, true);
             if (verifyVcJson.error.length !== 0) {
                 errorarray.push(verifyVcJson.error);
             }
