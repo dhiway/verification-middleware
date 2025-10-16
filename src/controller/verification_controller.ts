@@ -82,7 +82,7 @@ export function verifyDisclosedAttributes(
 }
 
 function beforeHash(str: any) {
-    if (!str || (str !== 'string'))
+    if (!str || (typeof str !== 'string'))
 	return ''
     const response = str.match(/^[^#]*/);
     return response ? response[0] : '';
@@ -147,9 +147,10 @@ export async function verifyProofElement(
             throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
         if (obj.verificationMethod) {
             let profileId = obj.verificationMethod.replace('did:cord:', '');
-            if (obj.verificationMethod.includes('did:web')) {
+            if (obj.verificationMethod.startsWith('did:web')) {
                 let did = obj.verificationMethod.replace('did:web:did.myn.social:', '');
                 profileId = beforeHash(did);
+	    console.log(profileId, obj.verificationMethod, did);
             }
             let profileMetadata;
             try {
