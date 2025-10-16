@@ -35,7 +35,9 @@ export function verifyDisclosedAttributes(
     hashes: string[],
     attributes?: string[]
 ): void {
-    const statements = makeStatementsJsonLD(content, schemaId);
+ //    const statements = makeStatementsJsonLD(content, schemaId);
+     const statements = makeStatementsJsonLD(content, undefined);
+
     let filteredStatements = statements;
     if (attributes && attributes.length) {
         filteredStatements = Cord.Utils.DataUtils.filterStatements(
@@ -73,6 +75,7 @@ export function verifyDisclosedAttributes(
         },
         { verified: true, errors: [] }
     );
+    console.log("verified?? ", verified);
     if (verified !== true) {
         throw new Cord.Utils.SDKErrors.ContentUnverifiableError(
             "One or more statements in the content could not be verified",
@@ -82,7 +85,7 @@ export function verifyDisclosedAttributes(
 }
 
 function beforeHash(str: any) {
-    if (!str || (str !== 'string'))
+    if (!str || (typeof str !== 'string'))
 	return ''
     const response = str.match(/^[^#]*/);
     return response ? response[0] : '';
@@ -147,9 +150,10 @@ export async function verifyProofElement(
             throw new CustomError('the challenge/digest passed for verification is invalid','Ed25519Signature2020');
         if (obj.verificationMethod) {
             let profileId = obj.verificationMethod.replace('did:cord:', '');
-            if (obj.verificationMethod.includes('did:web')) {
+            if (obj.verificationMethod.startsWith('did:web')) {
                 let did = obj.verificationMethod.replace('did:web:did.myn.social:', '');
                 profileId = beforeHash(did);
+	    console.log(profileId, obj.verificationMethod, did);
             }
             let profileMetadata;
             try {
@@ -191,9 +195,10 @@ export async function verifyProofElement(
             let subject = vc?.credentialSubject
                 ? { ...vc.credentialSubject }
                 : { id: "dummy", "@context": "dummy" };
-            delete subject.id;
-            delete subject["@context"];
-
+	    delete subject.id;
+            /*
+            if (subject['@context']) delete subject["@context"];
+*/
             CordSDRProof2025 = await verifyDisclosedAttributes(
                 subject,
                 vc?.credentialSchema?.$id,
@@ -202,6 +207,7 @@ export async function verifyProofElement(
                 Object.keys(subject)
             );
         } catch (e) {
+		console.log(e);
             throw new CustomError(
                 "Error verifyDisclosedAttributes",
                 "CordSDRProof2024"
@@ -346,6 +352,41 @@ export async function verifyPresentation(
         .status(400)
         .json({ payload: "Not a valid Verifiable Presentation" });
     const vpId = vpJson.id;
+
+    /* check if the VP is signed by the right key */
+    if (!vpJson.proof) {
+        return res
+        .status(400)
+        .json({ payload: "No 'proof' Verifiable Presentation" });
+    }
+    try {
+        const dataProof = await verifyProofElement(vpJson.proof, undefined, undefined, undefined);
+        checksarray.push(dataProof);
+    } catch (error: unknown) {
+        if (error instanceof Warning) {
+            // Handle warnings
+            warningarray.push({
+                isValid: false,
+                message: error.message,
+                type: error.type,
+            });
+        } else if (error instanceof CustomError) {
+            // Handle regular errors
+            errorarray.push({
+                isValid: false,
+                message: error.message,
+                type: error.type,
+            });
+        } else {
+            // Handle unknown errors
+            errorarray.push({
+                isValid: false,
+                message: String(error),
+                type: "UnknownError",
+            });
+        }
+    }
+
     let vcs = vpJson.VerifiableCredential;
     try {
         for (let i = 0; i < vcs.length; i++) {
