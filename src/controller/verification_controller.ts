@@ -35,7 +35,9 @@ export function verifyDisclosedAttributes(
     hashes: string[],
     attributes?: string[]
 ): void {
-    const statements = makeStatementsJsonLD(content, schemaId);
+ //    const statements = makeStatementsJsonLD(content, schemaId);
+     const statements = makeStatementsJsonLD(content, undefined);
+
     let filteredStatements = statements;
     if (attributes && attributes.length) {
         filteredStatements = Cord.Utils.DataUtils.filterStatements(
@@ -73,6 +75,7 @@ export function verifyDisclosedAttributes(
         },
         { verified: true, errors: [] }
     );
+    console.log("verified?? ", verified);
     if (verified !== true) {
         throw new Cord.Utils.SDKErrors.ContentUnverifiableError(
             "One or more statements in the content could not be verified",
@@ -192,9 +195,10 @@ export async function verifyProofElement(
             let subject = vc?.credentialSubject
                 ? { ...vc.credentialSubject }
                 : { id: "dummy", "@context": "dummy" };
-            delete subject.id;
-            delete subject["@context"];
-
+	    delete subject.id;
+            /*
+            if (subject['@context']) delete subject["@context"];
+*/
             CordSDRProof2025 = await verifyDisclosedAttributes(
                 subject,
                 vc?.credentialSchema?.$id,
@@ -203,6 +207,7 @@ export async function verifyProofElement(
                 Object.keys(subject)
             );
         } catch (e) {
+		console.log(e);
             throw new CustomError(
                 "Error verifyDisclosedAttributes",
                 "CordSDRProof2024"
