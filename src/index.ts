@@ -45,6 +45,7 @@ const allowedDomains = [
   "dhiway.com",
   "dway.io",
   "cord.network",
+  "dhiway.net",
   "amplifyapp.com" /* For supporting quick hosting of UI */,
 ];
 
@@ -124,6 +125,7 @@ if (cluster.isMaster) {
     }
   );
 
+  app.use("/api/v1/verify", verificationRouter);
   app.use("", verificationRouter);
 
   async function main() {
