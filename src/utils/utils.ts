@@ -143,6 +143,7 @@ export async function getEntriesByTxHash(
     // Get all key-value pairs
     const entries = await api.query.entry.hashToIdentifier.entries(tx_hash);
 
+    console.log(entries);
     const matches = entries
       .filter(([key]) => {
         const [hash] = key.args; // first key is the tx hash

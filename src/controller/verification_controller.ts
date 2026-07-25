@@ -388,12 +388,14 @@ export async function verifyHash(req: express.Request, res: express.Response) {
         return res.status(400).json({ err: "No file uploaded" });
     }
     try {
+        console.log("file hash",fileHash)
         if (fileHash) {
             Cord.ConfigService.set({ submitTxResolveOn: Cord.Chain.IS_IN_BLOCK });
             await Cord.connect(CORD_WSS_URL ?? "ws://localhost:9944");
 
             const api = Cord.ConfigService.get("api");
             const entry = await getEntriesByTxHash(api, fileHash);
+            console.log("entry :",entry)
             if (entry.length > 0 && entry[0].registry_entry_id) {
                 const isStored = await Cord.Entry.isRegistryEntryStored(
                     entry[0].registry_entry_id
