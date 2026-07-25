@@ -17,6 +17,7 @@ import { dataSource } from "./dbconfig";
 import cors from "cors";
 import { initCord } from "./init";
 import { verifyTokenMiddleware } from "./middleware/verifytoken.middleware";
+import { RedisStore } from 'connect-redis';
 
 const app = express();
 export const { PORT } = process.env;
@@ -91,6 +92,29 @@ app.use(
     ],
   })
 );
+/*
+let sessionStore = new RedisStore({
+    client: client,
+    prefix: 'verify:',
+    ttl: 7 * 24 * 3600, // 7 days
+});
+
+const sess = session({
+    secret: '58024c5bace1f971a28cf6b82d4ffb0617e751fe9e484530f724b3fa00aec',
+    cookie: {
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in miliseconds
+        secure: true,
+        sameSite: 'none'
+    },
+    store: sessionStore,
+    saveUninitialized: true,
+    resave: true,
+    rolling: true,
+}) as unknown as express.RequestHandler;
+
+app.use(sess);
+*/
+//app.set('trust proxy', 1);
 
 if (cluster.isMaster) {
   console.log(`Primary ${process.pid} is running`);
